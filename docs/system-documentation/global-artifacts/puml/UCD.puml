@@ -1,0 +1,45 @@
+@startuml
+title Use Case Diagram
+
+left to right direction
+
+actor Administrator as Admin
+actor Receptionist as Receptionist
+actor "Medical Lab\nTechnician" as MedLabTech
+actor "Clinical Chemistry\nTechnologist" as ChemTech
+actor "Specialist\nDoctor" as Doctor
+actor Client as Client
+actor System as System
+
+(UC01 - Register a new client) as RegisterClient
+(UC02 - Register a test to be performed) as RegisterTest
+(UC03 - Record samples) as RecordSamples
+(UC04 - Record chemical analysis results) as RecordResults
+(UC05 - Write a diagnosis report) as WriteReport
+(UC06 - View test results) as ViewResults
+
+(UC?? - Manage test types) as ManageTestTypes
+(UC?? - Manage parameters) as ManageParameters
+(UC?? - Manage clinical analysis laboratories) as ManageLabs
+(UC?? - Manage employees) as ManageEmployees
+
+(UC?? - Send notification to client) as SendNotification
+
+Admin --> ManageTestTypes
+Admin --> ManageParameters
+Admin --> ManageLabs
+Admin --> ManageEmployees
+
+Receptionist --> RegisterClient
+Receptionist --> RegisterTest
+
+MedLabTech --> RecordSamples
+
+ChemTech --> RecordResults
+
+Doctor --> WriteReport
+
+Client --> ViewResults
+
+System --> SendNotification
+@enduml

@@ -1,0 +1,106 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class "Clinical Analysis Laboratory" {
+    code
+    address
+    phoneNumber
+    emailAddress
+    openingHour
+    closingHour
+}
+
+class Client {
+    name
+    citizenCardNumber
+    nhsNumber
+    birthDate
+    sex
+    tif
+    phoneNumber
+    emailAddress
+}
+
+class "Type of Test" {
+    internalCode
+    nhsCode
+    description
+}
+
+class Parameter {
+    code
+    name
+    description
+    metric
+    minimumReferenceValue
+    maximumReferenceValue
+}
+
+class "Lab Order" {
+}
+
+class Test {
+    prescriptionDate
+    collectionDate
+}
+
+class Sample {
+    barcode
+}
+
+class "Test Result" {
+    value
+    date
+    time
+}
+
+class Report {
+    diagnosis
+}
+
+class Administrator {
+}
+
+class Receptionist {
+}
+
+class "Medical Lab Technician" {
+}
+
+class "Clinical Chemistry Technologist" {
+}
+
+class "Specialist Doctor" {
+}
+
+Administrator "1 " -- " *" "Type of Test" : manages >
+Administrator "1 " -- " *" Parameter : manages >
+Administrator "1 " -- " *" "Clinical Analysis Laboratory" : manages >
+
+Receptionist "1 " -- " *" Client : registers >
+Receptionist "1 " -- " *" Test : registers >
+
+Client "1 " -- " *" "Lab Order" : presents >
+Client "1 " -- " *" Test : requests >
+
+"Lab Order" " * " -- "1 " "Type of Test" : specifies >
+"Lab Order" " * " -- " *" Parameter : specifies >
+
+Test " * " -- "1 " "Type of Test" : is of >
+Test " * " -- "1 " "Clinical Analysis Laboratory" : performed at >
+Test "1 " -- " *" Sample : requires >
+
+"Type of Test" "1 " -- " *" Parameter : measures >
+
+"Medical Lab Technician" "1 " -- " *" Sample : records >
+Sample " * " -- "1 " Client : collected from >
+
+"Clinical Chemistry Technologist" "1 " -- " *" "Test Result" : records >
+"Test Result" " * " -- "1 " Sample : yields <
+"Test Result" " * " -- "1 " Parameter : relates to >
+
+"Specialist Doctor" "1 " -- " *" Report : writes >
+Report "1 " -- "1 " Test : belongs to >
+@enduml
