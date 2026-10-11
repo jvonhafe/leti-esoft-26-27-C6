@@ -4,12 +4,11 @@
 
 The team consists of the students listed in the table below. 
 
-| Student Number	 | Name |
-|-----------------|----------------------------|
-| **1XXXXXX**     | Name of student 1          |
-| **1XXXXXX**     | Name of student 2          |
-| **1XXXXXX**     | Name of student 3          |
-| **1XXXXXX**     | Name of student 4          |
+| Student Number	 | Name            |
+|-----------------|-----------------|
+| **1241237**     | João Cunha      |
+| **1241164**        | Gonçalo Ribeiro |
+| **1241402**        | Gustavo Pinho   |
 
 
 # 2. Task Distribution ###
