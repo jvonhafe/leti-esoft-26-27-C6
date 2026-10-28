@@ -1,25 +1,45 @@
 @startuml
-'https://plantuml.com/use-case-diagram
+title Use Case Diagram
 
-title This is a Default Use Case Diagram to serve as an example
+left to right direction
 
-:Main Admin: as Admin
-(UC01 - Start) as (Start)
-(UC02 - Use the application) as (Use)
+actor Administrator as Admin
+actor Receptionist as Receptionist
+actor "Medical Lab\nTechnician" as MedLabTech
+actor "Clinical Chemistry\nTechnologist" as ChemTech
+actor "Specialist\nDoctor" as Doctor
+actor Client as Client
+actor System as System
 
-User -> (Start)
-User --> (Use)
+(UC01 - Register a new client) as RegisterClient
+(UC02 - Register a test to be performed) as RegisterTest
+(UC03 - Record samples) as RecordSamples
+(UC04 - Record chemical analysis results) as RecordResults
+(UC05 - Write a diagnosis report) as WriteReport
+(UC06 - View test results) as ViewResults
 
-Admin ---> (Use)
+(UC07 - Manage test types) as ManageTestTypes
+(UC08 - Manage parameters) as ManageParameters
+(UC09 - Manage clinical analysis laboratories) as ManageLabs
+(UC10 - Manage employees) as ManageEmployees
 
-note right of Admin : This is an example.
+(UC11 - Send notification to client) as SendNotification
 
-note right of (Use)
-A note can also
-be on several lines
-end note
+Admin --> ManageTestTypes
+Admin --> ManageParameters
+Admin --> ManageLabs
+Admin --> ManageEmployees
 
-note "This note is connected\nto several objects." as N2
-(Start) .. N2
-N2 .. (Use)
+Receptionist --> RegisterClient
+Receptionist --> RegisterTest
+
+MedLabTech --> RecordSamples
+
+ChemTech --> RecordResults
+
+Doctor --> WriteReport
+
+Client --> ViewResults
+
+System --> SendNotification
 @enduml
