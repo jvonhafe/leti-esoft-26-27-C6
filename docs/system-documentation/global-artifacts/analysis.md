@@ -18,6 +18,7 @@ Test
 **Transaction Line Items**
 
 -
+Test Parameter
 
 ---
 
@@ -156,20 +157,23 @@ An association is a relationship between instances of objects that indicates a r
 etc.
 
 
-| Concept (A)                 | Association        |                           Concept (B) |
-|------------------------|:--------------:|--------------------------------------:|
-| Administrator | manages |                 Type of Test|
-| Administrator | manages | Clinical Analysis Laboratory|
-| Receptionist | registers |                       Client|
-| Receptionist | registers |                         Test|
-| Client | presents |                    Lab Order |
-| Lab Order | specifies |                 Type of Test |
-| Test | requires |                       Sample |
-| Medical Lab Technician | records |                       Sample |
-| Clinical Chemistry Technologist | records |                  Test Result |
-| Test Result | relates to |                    Parameter |
-| Specialist Doctor | writes |                       Report|
-| Report | belongs to |                                  Test |
+| Concept (A)                 | Association        | Concept (B) |
+|------------------------|:--------------:|------------:|
+| Administrator | manages | Type of Test |
+| Administrator | manages | Clinical Analysis Laboratory |
+| Receptionist | registers | Client |
+| Receptionist | registers | Test |
+| Client | presents | Lab Order |
+| Lab Order | specifies | Type of Test |
+| Test | is of | Type of Test |
+| Test | requests | Test Parameter |
+| Test Parameter | refers to | Parameter |
+| Test | requires | Sample |
+| Medical Lab Technician | records | Sample |
+| Clinical Chemistry Technologist | records | Test Result |
+| Test Result | belongs to | Test Parameter |
+| Test | has | Report |
+| Specialist Doctor | writes | Report |
 
 
 ## Domain Model

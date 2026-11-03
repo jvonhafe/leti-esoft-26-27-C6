@@ -25,3 +25,8 @@ After receiving the User Stories of Sprint 2, the previous Use Case Diagram was 
 | US04 | [Record chemical analysis results](../US04/US04.md) |
 | US05 | [Write a diagnosis report](../US05/US05.md) |
 | US06 | [View test results](../US06/US06.md) |
+| US07 | [Manage test types](../US07/US07.md) |
+| US08 | [Manage parameters](../US08/US08.md) |
+| US09 | [Manage clinical analysis laboratories](../US09/US09.md) |
+| US10 | [Manage employees](../US10/US10.md) |
+| US11 | [Send notification to client](../US11/US11.md) |
