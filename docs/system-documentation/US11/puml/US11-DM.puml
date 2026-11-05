@@ -1,0 +1,19 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class Administrator {
+}
+
+class Parameter {
+    code
+    shortName
+    description
+    metric
+    minimumReferenceValue
+    maximumReferenceValue
+}
+
+Administrator "1" -- "*" Parameter : registers >
+@enduml

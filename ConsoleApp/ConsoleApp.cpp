@@ -1,11 +1,51 @@
 #include <iostream>
 #include <string>
 #include "../Core/headers/domain/TestTypeRepository.h"
+#include "../Core/headers/domain/ParameterRepository.h"
 #include "../Core/headers/controllers/TestTypeController.h"
+#include "../Core/headers/controllers/ParameterController.h"
 
 using namespace std;
 
-void runUS10(TestTypeRepository& ttRepo) {
+void runUS11(ParameterRepository& paramRepo) {
+    ParameterController controller(paramRepo);
+    string code, name, description, metric;
+    double minVal, maxVal;
+
+    cout << "\n--- REGISTER A PARAMETER ---" << endl;
+    cout << "Enter Code (5 alphanumeric chars): ";
+    cin >> code;
+    cin.ignore();
+    cout << "Enter Name: ";
+    getline(cin, name);
+    cout << "Enter Description: ";
+    getline(cin, description);
+    cout << "Enter Metric: ";
+    getline(cin, metric);
+    cout << "Enter Minimum Reference Value: ";
+    cin >> minVal;
+    cout << "Enter Maximum Reference Value: ";
+    cin >> maxVal;
+
+    if (controller.createParameter(code, name, description, metric, minVal, maxVal)) {
+        cout << "\nParameter created successfully! Confirm save? (Y/N): ";
+        char confirm;
+        cin >> confirm;
+        if (toupper(confirm) == 'Y') {
+            if (controller.saveParameter()) {
+                cout << "Success: Parameter saved in the system!" << endl;
+            } else {
+                cout << "Error: Parameter Code already exists!" << endl;
+            }
+        } else {
+            cout << "Operation cancelled." << endl;
+        }
+    } else {
+        cout << "Error: Invalid data. Check ACs (5 chars for Code, no empty fields)." << endl;
+    }
+}
+
+void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     TestTypeController controller(ttRepo);
     string internalCode, nhsCode, description;
 
@@ -14,15 +54,41 @@ void runUS10(TestTypeRepository& ttRepo) {
     cin >> internalCode;
     cout << "Enter NHS Code (5 alphanumeric chars): ";
     cin >> nhsCode;
-    cin.ignore(); // Limpar o buffer
+    cin.ignore();
     cout << "Enter Description: ";
     getline(cin, description);
 
-    // Na US10 precisamos de selecionar parâmetros. Como a US11 (Parameters) ainda
-    // não está feita, passamos uma lista vazia provisoriamente para testar.
-    vector<Parameter> emptyParams;
+    // Agora vamos buscar os parâmetros REAIS criados na US11!
+    vector<Parameter> allParams = paramRepo.getParameters();
+    vector<Parameter> selectedParams;
 
-    if (controller.createTestType(internalCode, nhsCode, description, emptyParams)) {
+    if (allParams.empty()) {
+        cout << "\nWarning: No parameters available in the system! You must create parameters first (US11)." << endl;
+        return; // Bloqueia a criação do TestType se não houver parâmetros
+    }
+
+    cout << "\n--- Select Parameters ---" << endl;
+    for (size_t i = 0; i < allParams.size(); i++) {
+        cout << i + 1 << ". " << allParams[i].getName() << " (" << allParams[i].getCode() << ")" << endl;
+    }
+
+    cout << "Enter parameter number to add (0 to stop): ";
+    int choice;
+    while (cin >> choice && choice != 0) {
+        if (choice > 0 && choice <= allParams.size()) {
+            selectedParams.push_back(allParams[choice - 1]);
+            cout << "Parameter added! Add another or 0 to finish: ";
+        } else {
+            cout << "Invalid choice! Add another or 0 to finish: ";
+        }
+    }
+
+    if (selectedParams.empty()) {
+         cout << "Error: You must select at least one parameter." << endl;
+         return;
+    }
+
+    if (controller.createTestType(internalCode, nhsCode, description, selectedParams)) {
         cout << "\nTest Type created successfully! Confirm save? (Y/N): ";
         char confirm;
         cin >> confirm;
@@ -36,25 +102,30 @@ void runUS10(TestTypeRepository& ttRepo) {
             cout << "Operation cancelled." << endl;
         }
     } else {
-        cout << "Error: Invalid data provided. Check ACs (4 digits for Internal, 5 for NHS)." << endl;
+        cout << "Error: Invalid data provided. Check ACs." << endl;
     }
 }
 
 int main() {
-    // "Base de dados" em memória (partilhada pela aplicação)
+    // "Bases de dados" em memória
     TestTypeRepository testTypeRepository;
+    ParameterRepository parameterRepository;
 
     int option;
     do {
         cout << "\n=== MAIN MENU ===" << endl;
-        cout << "1. Register a Test Type (US10)" << endl;
+        cout << "1. Register a Parameter (US11)" << endl;
+        cout << "2. Register a Test Type (US10)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
 
         switch (option) {
             case 1:
-                runUS10(testTypeRepository);
+                runUS11(parameterRepository);
+                break;
+            case 2:
+                runUS10(testTypeRepository, parameterRepository);
                 break;
             case 0:
                 cout << "Exiting..." << endl;

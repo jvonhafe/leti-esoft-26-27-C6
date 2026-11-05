@@ -1,0 +1,37 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class ParameterUI {
+}
+
+class ParameterController {
+    + createParameter(code, name, description, metric, min, max)
+    + saveParameter()
+}
+
+class Store {
+    + static getInstance()
+    + getParameterRepository()
+}
+
+class ParameterRepository {
+    + save(parameter)
+}
+
+class Parameter {
+    - code
+    - name
+    - description
+    - metric
+    - minimumReferenceValue
+    - maximumReferenceValue
+    + Parameter(code, name, description, metric, min, max)
+}
+
+ParameterUI .down.> ParameterController
+ParameterController .down.> Store
+ParameterController .down.> ParameterRepository
+ParameterController .down.> Parameter
+ParameterRepository "1" -> "*" Parameter : stores
+@enduml
