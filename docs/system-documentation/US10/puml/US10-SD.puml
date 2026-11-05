@@ -1,0 +1,59 @@
+@startuml
+autonumber
+actor "Administrator" as Admin
+participant ":TestTypeUI" as UI
+participant ":TestTypeController" as CTRL
+participant "Store::getInstance()" as Store
+participant "paramRepo\n:ParameterRepository" as ParamRepo
+participant "testTypeRepo\n:TestTypeRepository" as TTRepo
+participant "testType\n:TestType" as TT
+
+activate Admin
+Admin -> UI : asks to create a new test type
+activate UI
+UI --> Admin : requests data (internal code, NHS code, description)
+deactivate UI
+
+Admin -> UI : types requested data
+activate UI
+UI -> CTRL : getParameters()
+activate CTRL
+CTRL -> Store : paramRepo = getParameterRepository()
+activate Store
+deactivate Store
+CTRL -> ParamRepo : getParameters()
+activate ParamRepo
+ParamRepo --> CTRL : parameterList
+deactivate ParamRepo
+CTRL --> UI : parameterList
+deactivate CTRL
+UI --> Admin : shows parameter list and asks to select the parameters to be measured
+deactivate UI
+
+Admin -> UI : selects the intended parameters
+activate UI
+UI -> CTRL : createTestType(internalCode, nhsCode, description, selectedParameters)
+activate CTRL
+CTRL -> TT** : create(internalCode, nhsCode, description, selectedParameters)
+CTRL --> UI : testType
+deactivate CTRL
+UI --> Admin : shows all data and requests confirmation
+deactivate UI
+
+Admin -> UI : confirms the data
+activate UI
+UI -> CTRL : saveTestType()
+activate CTRL
+CTRL -> Store : testTypeRepo = getTestTypeRepository()
+activate Store
+deactivate Store
+CTRL -> TTRepo : save(testType)
+activate TTRepo
+TTRepo --> CTRL : ok
+deactivate TTRepo
+CTRL --> UI : ok
+deactivate CTRL
+UI --> Admin : informs operation success
+deactivate UI
+deactivate Admin
+@enduml

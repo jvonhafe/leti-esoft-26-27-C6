@@ -1,0 +1,42 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class TestTypeUI {
+}
+
+class TestTypeController {
+    + getParameters()
+    + createTestType(internalCode, nhsCode, description, selectedParameters)
+    + saveTestType()
+}
+
+class Store {
+    + static getInstance()
+    + getParameterRepository()
+    + getTestTypeRepository()
+}
+
+class ParameterRepository {
+    + getParameters()
+}
+
+class TestTypeRepository {
+    + save(testType)
+}
+
+class TestType {
+    - internalCode
+    - nhsCode
+    - description
+    - selectedParameters
+    + TestType(internalCode, nhsCode, description, selectedParameters)
+}
+
+TestTypeUI .down.> TestTypeController
+TestTypeController .down.> Store
+TestTypeController .down.> ParameterRepository
+TestTypeController .down.> TestTypeRepository
+TestTypeController .down.> TestType
+TestTypeRepository "1" -> "*" TestType : stores
+@enduml
