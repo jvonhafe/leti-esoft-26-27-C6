@@ -8,12 +8,12 @@ ParameterController::~ParameterController() {
 }
 
 bool ParameterController::createParameter(const std::string& code, const std::string& name, const std::string& description, 
-                                          const std::string& metric, double min, double max) {
+                                          const std::string& metric, bool isNumericMetric, double min, double max) {
     try {
-        currentParameter = new Parameter(code, name, description, metric, min, max);
+        currentParameter = new Parameter(code, name, description, metric, isNumericMetric, min, max);
         return true;
     } catch (...) {
-        return false; // Falhou validações de domínio (tamanho do código, strings vazias, etc)
+        return false;
     }
 }
 

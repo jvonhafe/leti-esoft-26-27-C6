@@ -13,8 +13,8 @@ public:
     explicit ParameterController(ParameterRepository& repo);
     ~ParameterController();
 
-    bool createParameter(const std::string& code, const std::string& name, const std::string& description, 
-                         const std::string& metric, double min, double max);
+    bool createParameter(const std::string& code, const std::string& name, const std::string& description,
+                         const std::string& metric, bool isNumericMetric, double min = 0.0, double max = 0.0);
     bool saveParameter();
 };
 

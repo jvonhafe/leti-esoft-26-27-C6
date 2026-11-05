@@ -7,7 +7,7 @@ class TestTypeFixture : public ::testing::Test {
 protected:
     std::vector<Parameter> validParams;
     void SetUp() override {
-        validParams.push_back(Parameter("P0001", "Name", "Desc", "mg/L", 10.0, 20.0));
+        validParams.push_back(Parameter("P0001", "Name", "Desc", "mg/L", true, 10.0, 20.0)); // Adicionado 'true'
     }
 };
 

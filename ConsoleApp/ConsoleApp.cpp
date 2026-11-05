@@ -10,7 +10,6 @@ using namespace std;
 void runUS11(ParameterRepository& paramRepo) {
     ParameterController controller(paramRepo);
     string code, name, description, metric;
-    double minVal, maxVal;
 
     cout << "\n--- REGISTER A PARAMETER ---" << endl;
     cout << "Enter Code (5 alphanumeric chars): ";
@@ -22,12 +21,22 @@ void runUS11(ParameterRepository& paramRepo) {
     getline(cin, description);
     cout << "Enter Metric: ";
     getline(cin, metric);
-    cout << "Enter Minimum Reference Value: ";
-    cin >> minVal;
-    cout << "Enter Maximum Reference Value: ";
-    cin >> maxVal;
 
-    if (controller.createParameter(code, name, description, metric, minVal, maxVal)) {
+    char isNumeric;
+    cout << "Is this a numeric metric with reference values? (Y/N): ";
+    cin >> isNumeric;
+
+    bool numeric = (toupper(isNumeric) == 'Y');
+    double minVal = 0.0, maxVal = 0.0;
+
+    if (numeric) {
+        cout << "Enter Minimum Reference Value: ";
+        cin >> minVal;
+        cout << "Enter Maximum Reference Value: ";
+        cin >> maxVal;
+    }
+
+    if (controller.createParameter(code, name, description, metric, numeric, minVal, maxVal)) {
         cout << "\nParameter created successfully! Confirm save? (Y/N): ";
         char confirm;
         cin >> confirm;
@@ -44,6 +53,7 @@ void runUS11(ParameterRepository& paramRepo) {
         cout << "Error: Invalid data. Check ACs (5 chars for Code, no empty fields)." << endl;
     }
 }
+// ... (A função runUS10 e main() continuam exatamente iguais) ...
 
 void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     TestTypeController controller(ttRepo);

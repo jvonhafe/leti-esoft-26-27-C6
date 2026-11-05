@@ -2,9 +2,9 @@
 #include <cctype>
 
 Parameter::Parameter(const std::string& code, const std::string& name, const std::string& description, 
-                     const std::string& metric, double min, double max) 
-    : minimumReferenceValue(min), maximumReferenceValue(max) {
-    
+                     const std::string& metric, bool isNumericMetric, double min, double max)
+    : isNumericMetric(isNumericMetric), minimumReferenceValue(min), maximumReferenceValue(max) {
+
     validateCode(code);
     validateStringNotEmpty(name, "Name");
     validateStringNotEmpty(description, "Description");
@@ -37,5 +37,6 @@ std::string Parameter::getCode() const { return code; }
 std::string Parameter::getName() const { return name; }
 std::string Parameter::getDescription() const { return description; }
 std::string Parameter::getMetric() const { return metric; }
+bool Parameter::getIsNumericMetric() const { return isNumericMetric; }
 double Parameter::getMinimumReferenceValue() const { return minimumReferenceValue; }
 double Parameter::getMaximumReferenceValue() const { return maximumReferenceValue; }
