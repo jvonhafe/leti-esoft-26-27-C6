@@ -1,5 +1,5 @@
 @startuml
-title Use Case Diagram
+title Use Case Diagram - Sprint 2
 
 left to right direction
 
@@ -18,17 +18,17 @@ actor System as System
 (UC05 - Write a diagnosis report) as WriteReport
 (UC06 - View test results) as ViewResults
 
-(UC?? - Manage test types) as ManageTestTypes
-(UC?? - Manage parameters) as ManageParameters
-(UC?? - Manage clinical analysis laboratories) as ManageLabs
-(UC?? - Manage employees) as ManageEmployees
+(US10 - Register a test type) as US10
+(US11 - Register a parameter) as US11
+(US12 - Register an employee) as US12
+(US13 - View a list of employees by role) as US13
 
-(UC?? - Send notification to client) as SendNotification
+(UC14 - Send notification to client) as SendNotification
 
-Admin --> ManageTestTypes
-Admin --> ManageParameters
-Admin --> ManageLabs
-Admin --> ManageEmployees
+Admin --> US10
+Admin --> US11
+Admin --> US12
+Admin --> US13
 
 Receptionist --> RegisterClient
 Receptionist --> RegisterTest

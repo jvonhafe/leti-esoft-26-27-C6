@@ -38,6 +38,9 @@ class Parameter {
     maximumReferenceValue
 }
 
+class "Test Parameter" {
+}
+
 class "Lab Order" {
 }
 
@@ -60,6 +63,14 @@ class Report {
     diagnosis
 }
 
+class Employee {
+    id
+    name
+    phoneNumber
+    emailAddress
+    role
+}
+
 class Administrator {
 }
 
@@ -73,11 +84,19 @@ class "Clinical Chemistry Technologist" {
 }
 
 class "Specialist Doctor" {
+    doctorIndexNumber
 }
+
+Employee <|-- Administrator
+Employee <|-- Receptionist
+Employee <|-- "Medical Lab Technician"
+Employee <|-- "Clinical Chemistry Technologist"
+Employee <|-- "Specialist Doctor"
 
 Administrator "1 " -- " *" "Type of Test" : manages >
 Administrator "1 " -- " *" Parameter : manages >
 Administrator "1 " -- " *" "Clinical Analysis Laboratory" : manages >
+Administrator "1 " -- " *" Employee : registers >
 
 Receptionist "1 " -- " *" Client : registers >
 Receptionist "1 " -- " *" Test : registers >
@@ -91,6 +110,10 @@ Client "1 " -- " *" Test : requests >
 Test " * " -- "1 " "Type of Test" : is of >
 Test " * " -- "1 " "Clinical Analysis Laboratory" : performed at >
 Test "1 " -- " *" Sample : requires >
+Test "1 " -- "0..1 " Report : has >
+Test "1 " -- "1..* " "Test Parameter" : requests >
+
+"Test Parameter" " * " -- "1 " Parameter : refers to >
 
 "Type of Test" "1 " -- " *" Parameter : measures >
 
@@ -99,8 +122,7 @@ Sample " * " -- "1 " Client : collected from >
 
 "Clinical Chemistry Technologist" "1 " -- " *" "Test Result" : records >
 "Test Result" " * " -- "1 " Sample : yields <
-"Test Result" " * " -- "1 " Parameter : relates to >
+"Test Result" "0..1 " -- "1 " "Test Parameter" : belongs to >
 
 "Specialist Doctor" "1 " -- " *" Report : writes >
-Report "1 " -- "1 " Test : belongs to >
 @enduml
