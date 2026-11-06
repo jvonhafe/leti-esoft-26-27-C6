@@ -45,3 +45,7 @@ bool EmployeeController::saveEmployee() {
 std::string EmployeeController::getLastError() const {
     return lastError;
 }
+
+std::vector<Employee*> EmployeeController::getEmployeesByRole(const std::string& role) const {
+    return repository.getEmployeesByRole(role);
+}

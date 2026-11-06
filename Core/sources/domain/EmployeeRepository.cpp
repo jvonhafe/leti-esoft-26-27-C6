@@ -8,18 +8,16 @@ EmployeeRepository::~EmployeeRepository() {
 }
 
 int EmployeeRepository::generateNextId() const {
-    // Se a lista estiver vazia, o primeiro ID é 1. Senão, é o tamanho + 1.
     return employees.size() + 1;
 }
 
 bool EmployeeRepository::save(Employee* employee) {
     if (employee == nullptr) return false;
 
-    // AC12-4: Garantir que Phone Number e Email são únicos
     for (const Employee* existing : employees) {
         if (existing->getPhoneNumber() == employee->getPhoneNumber() ||
             existing->getEmail() == employee->getEmail()) {
-            return false; // Bloqueia a gravação porque o telefone ou email já existe
+            return false;
             }
     }
 
@@ -29,4 +27,14 @@ bool EmployeeRepository::save(Employee* employee) {
 
 std::vector<Employee*> EmployeeRepository::getEmployees() const {
     return employees;
+}
+
+std::vector<Employee*> EmployeeRepository::getEmployeesByRole(const std::string& role) const {
+    std::vector<Employee*> filteredList;
+    for (Employee* emp : employees) {
+        if (emp->getRole() == role) {
+            filteredList.push_back(emp);
+        }
+    }
+    return filteredList;
 }

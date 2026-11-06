@@ -4,6 +4,7 @@
 #include "../domain/EmployeeRepository.h"
 #include "../domain/SpecialistDoctor.h"
 #include <string>
+#include <vector>
 
 class EmployeeController {
 private:
@@ -21,6 +22,7 @@ public:
     bool saveEmployee();
 
     std::string getLastError() const;
+    std::vector<Employee*> getEmployeesByRole(const std::string& role) const;
 };
 
 #endif // EMPLOYEECONTROLLER_H

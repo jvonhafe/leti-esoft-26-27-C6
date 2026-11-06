@@ -5,12 +5,52 @@
 #include "../Core/headers/domain/Parameter.h"
 #include "../Core/headers/domain/EmployeeRepository.h"
 #include "../Core/headers/domain/Employee.h"
+#include "../Core/headers/domain/SpecialistDoctor.h"
 #include "../Core/headers/controllers/TestTypeController.h"
 #include "../Core/headers/controllers/ParameterController.h"
 #include "../Core/headers/controllers/EmployeeController.h"
 
-
 using namespace std;
+
+void runUS13(EmployeeRepository& empRepo) {
+    EmployeeController controller(empRepo);
+    string role;
+
+    cout << "\n--- VIEW EMPLOYEES BY ROLE ---" << endl;
+    cin.ignore();
+
+    while (true) {
+        cout << "Enter Role to filter by (e.g., Receptionist, Nurse, Specialist Doctor): ";
+        getline(cin, role);
+        try {
+            Employee::validateRole(role);
+            break;
+        }
+        catch (const exception& e) {
+            cout << "Error: " << e.what() << "\n";
+        }
+    }
+
+    vector<Employee*> list = controller.getEmployeesByRole(role);
+
+    if (list.empty()) {
+        cout << "\nNo employees found with the role: '" << role << "'." << endl;
+    } else {
+        cout << "\n--- LIST OF " << role << "S ---" << endl;
+        for (Employee* emp : list) {
+            cout << "ID: " << emp->getId()
+                 << " | Name: " << emp->getName()
+                 << " | Phone: " << emp->getPhoneNumber()
+                 << " | E-mail: " << emp->getEmail();
+
+            SpecialistDoctor* doctor = dynamic_cast<SpecialistDoctor*>(emp);
+            if (doctor != nullptr) {
+                cout << " | Doctor Index: " << doctor->getDoctorIndexNumber();
+            }
+            cout << endl;
+        }
+    }
+}
 
 void runUS12(EmployeeRepository& empRepo) {
     EmployeeController controller(empRepo);
@@ -65,7 +105,7 @@ void runUS12(EmployeeRepository& empRepo) {
             if (controller.saveEmployee()) {
                 cout << "Success: Employee saved in the system!" << endl;
             } else {
-                cout << "Error: " << controller.getLastError() << endl; // Retorna erro de duplicação do Repo
+                cout << "Error: " << controller.getLastError() << endl;
             }
         } else {
             cout << "Operation cancelled." << endl;
@@ -165,13 +205,12 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     cout << "Enter Description: ";
     getline(cin, description);
 
-    // Agora vamos buscar os parâmetros REAIS criados na US11!
     vector<Parameter> allParams = paramRepo.getParameters();
     vector<Parameter> selectedParams;
 
     if (allParams.empty()) {
         cout << "\nWarning: No parameters available in the system! You must create parameters first (US11)." << endl;
-        return; // Bloqueia a criação do TestType se não houver parâmetros
+        return;
     }
 
     cout << "\n--- Select Parameters ---" << endl;
@@ -214,17 +253,17 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
 }
 
 int main() {
-    // Bases de dados em memória
     TestTypeRepository testTypeRepository;
     ParameterRepository parameterRepository;
-    EmployeeRepository employeeRepository; // <-- NOVO
+    EmployeeRepository employeeRepository;
 
     int option;
     do {
         cout << "\n=== MAIN MENU ===" << endl;
         cout << "1. Register a Parameter (US11)" << endl;
         cout << "2. Register a Test Type (US10)" << endl;
-        cout << "3. Register an Employee (US12)" << endl; // <-- NOVO
+        cout << "3. Register an Employee (US12)" << endl;
+        cout << "4. View Employees by Role (US13)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -232,7 +271,8 @@ int main() {
         switch (option) {
         case 1: runUS11(parameterRepository); break;
         case 2: runUS10(testTypeRepository, parameterRepository); break;
-        case 3: runUS12(employeeRepository); break; // <-- NOVO
+        case 3: runUS12(employeeRepository); break;
+        case 4: runUS13(employeeRepository); break;
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;
         }

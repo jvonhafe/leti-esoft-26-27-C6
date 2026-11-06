@@ -1,0 +1,38 @@
+@startuml
+autonumber
+skinparam monochrome true
+actor "Administrator" as Admin
+participant ":ConsoleApp" as UI
+participant "Employee\n:Employee" as EmpDomain
+participant "controller\n:EmployeeController" as CTRL
+participant "repository\n:EmployeeRepository" as REPO
+
+activate Admin
+Admin -> UI : selects "View Employees by Role (US13)"
+activate UI
+UI --> Admin : requests the role to filter by
+deactivate UI
+
+Admin -> UI : inputs role
+activate UI
+
+UI -> EmpDomain : validateRole(role)
+activate EmpDomain
+EmpDomain --> UI : ok (valid role)
+deactivate EmpDomain
+
+UI -> CTRL : getEmployeesByRole(role)
+activate CTRL
+
+CTRL -> REPO : getEmployeesByRole(role)
+activate REPO
+REPO --> CTRL : filteredList
+deactivate REPO
+
+CTRL --> UI : filteredList
+deactivate CTRL
+
+UI --> Admin : displays the filtered list of employees
+deactivate UI
+deactivate Admin
+@enduml

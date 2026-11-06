@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+
+class Clinic {
+}
+
+class Employee {
+  - int id
+  - string role
+  - string name
+  - string phoneNumber
+  - string email
+}
+
+class SpecialistDoctor {
+  - string doctorIndexNumber
+}
+
+Clinic "1" --> "*" Employee : employs >
+Employee <|-- SpecialistDoctor : is a >
+
+@enduml

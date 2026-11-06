@@ -1,0 +1,18 @@
+@startuml
+autonumber
+skinparam monochrome true
+actor "Administrator" as Admin
+participant ":System" as System
+
+activate Admin
+Admin -> System : asks to view employees by role
+activate System
+System --> Admin : requests the role to filter by
+deactivate System
+
+Admin -> System : inputs the requested role (e.g., Receptionist)
+activate System
+System --> Admin : displays the filtered list of employees
+deactivate System
+deactivate Admin
+@enduml
