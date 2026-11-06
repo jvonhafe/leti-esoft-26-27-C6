@@ -1,0 +1,52 @@
+@startuml
+autonumber
+actor "Administrator" as Admin
+participant ":EmployeeUI" as UI
+participant ":EmployeeController" as CTRL
+participant "Store::getInstance()" as Store
+participant "empRepo\n:EmployeeRepository" as EmpRepo
+participant "employee\n:Employee" as Emp
+
+activate Admin
+Admin -> UI : asks to register a new employee
+activate UI
+UI --> Admin : requests data (role, name, phone, email, [doctor index number])
+deactivate UI
+
+Admin -> UI : types requested data
+activate UI
+UI -> CTRL : createEmployee(role, name, phone, email, [docIndexNumber])
+activate CTRL
+CTRL -> Store : empRepo = getEmployeeRepository()
+activate Store
+deactivate Store
+CTRL -> EmpRepo : generateNextId()
+activate EmpRepo
+EmpRepo --> CTRL : nextId
+deactivate EmpRepo
+
+alt role == "Specialist Doctor"
+    CTRL -> Emp** : create(nextId, role, name, phone, email, docIndexNumber)
+else other roles
+    CTRL -> Emp** : create(nextId, role, name, phone, email)
+end
+
+CTRL --> UI : employee
+deactivate CTRL
+UI --> Admin : shows all data (including ID) and requests confirmation
+deactivate UI
+
+Admin -> UI : confirms the data
+activate UI
+UI -> CTRL : saveEmployee()
+activate CTRL
+CTRL -> EmpRepo : save(employee)
+activate EmpRepo
+EmpRepo --> CTRL : ok
+deactivate EmpRepo
+CTRL --> UI : ok
+deactivate CTRL
+UI --> Admin : informs operation success
+deactivate UI
+deactivate Admin
+@enduml

@@ -1,0 +1,23 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class Administrator {
+}
+
+class Employee {
+    id
+    role
+    name
+    phoneNumber
+    email
+}
+
+class SpecialistDoctor {
+    doctorIndexNumber
+}
+
+Employee <|-- SpecialistDoctor
+Administrator "1" -- "*" Employee : registers >
+@enduml

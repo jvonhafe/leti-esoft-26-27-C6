@@ -1,0 +1,44 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class EmployeeUI {
+}
+
+class EmployeeController {
+    + createEmployee(role, name, phone, email, docIndexNumber)
+    + saveEmployee()
+}
+
+class Store {
+    + static getInstance()
+    + getEmployeeRepository()
+}
+
+class EmployeeRepository {
+    + generateNextId() : int
+    + save(employee)
+}
+
+class Employee {
+    - id : int
+    - role : string
+    - name : string
+    - phoneNumber : string
+    - email : string
+    + Employee(id, role, name, phone, email)
+}
+
+class SpecialistDoctor {
+    - doctorIndexNumber : string
+    + SpecialistDoctor(id, role, name, phone, email, docIndexNumber)
+}
+
+EmployeeUI .down.> EmployeeController
+EmployeeController .down.> Store
+EmployeeController .down.> EmployeeRepository
+EmployeeController .down.> Employee
+EmployeeController .down.> SpecialistDoctor
+EmployeeRepository "1" -> "*" Employee : stores
+Employee <|-- SpecialistDoctor
+@enduml

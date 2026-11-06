@@ -5,20 +5,22 @@
 #include <stdexcept>
 
 class Parameter {
-private:
+protected:
     std::string code;
     std::string name;
     std::string description;
     std::string metric;
-    bool isNumericMetric; // <-- AC11-2: Indica se tem valores de referência
+    bool isNumericMetric;
     double minimumReferenceValue;
     double maximumReferenceValue;
 
-    void validateCode(const std::string& code);
-    void validateStringNotEmpty(const std::string& str, const std::string& fieldName);
-
 public:
-    // Construtor atualizado (min e max têm 0.0 por defeito caso não seja numérico)
+    static void validateCode(const std::string& code);
+    static void validateStringNotEmpty(const std::string& str, const std::string& fieldName);
+    static void validateName(const std::string& name);
+    static void validateMetric(const std::string& metric);
+    static void validateReferenceValues(double min, double max);
+
     Parameter(const std::string& code, const std::string& name, const std::string& description,
               const std::string& metric, bool isNumericMetric, double min = 0.0, double max = 0.0);
 
@@ -26,7 +28,7 @@ public:
     std::string getName() const;
     std::string getDescription() const;
     std::string getMetric() const;
-    bool getIsNumericMetric() const; // <-- Novo getter
+    bool getIsNumericMetric() const;
     double getMinimumReferenceValue() const;
     double getMaximumReferenceValue() const;
 };

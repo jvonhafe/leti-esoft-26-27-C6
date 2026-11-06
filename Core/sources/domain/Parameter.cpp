@@ -1,14 +1,19 @@
 #include "../../headers/domain/Parameter.h"
 #include <cctype>
+#include <stdexcept>
 
-Parameter::Parameter(const std::string& code, const std::string& name, const std::string& description, 
+Parameter::Parameter(const std::string& code, const std::string& name, const std::string& description,
                      const std::string& metric, bool isNumericMetric, double min, double max)
     : isNumericMetric(isNumericMetric), minimumReferenceValue(min), maximumReferenceValue(max) {
 
     validateCode(code);
-    validateStringNotEmpty(name, "Name");
+    validateName(name);
     validateStringNotEmpty(description, "Description");
-    validateStringNotEmpty(metric, "Metric");
+    validateMetric(metric);
+
+    if (isNumericMetric) {
+        validateReferenceValues(min, max);
+    }
 
     this->code = code;
     this->name = name;
@@ -30,6 +35,44 @@ void Parameter::validateCode(const std::string& code) {
 void Parameter::validateStringNotEmpty(const std::string& str, const std::string& fieldName) {
     if (str.empty()) {
         throw std::invalid_argument(fieldName + " cannot be empty.");
+    }
+}
+
+void Parameter::validateName(const std::string& name) {
+    validateStringNotEmpty(name, "Name");
+
+    bool hasLetter = false;
+    for (char c : name) {
+        if (std::isalpha(c)) {
+            hasLetter = true;
+            break;
+        }
+    }
+
+    if (!hasLetter) {
+        throw std::invalid_argument("Parameter Name cannot be just numbers. It must contain at least one letter (e.g., 'Vitamin B12').");
+    }
+}
+
+void Parameter::validateMetric(const std::string& metric) {
+    validateStringNotEmpty(metric, "Metric");
+
+    bool hasLetter = false;
+    for (char c : metric) {
+        if (std::isalpha(c)) {
+            hasLetter = true;
+            break;
+        }
+    }
+
+    if (!hasLetter) {
+        throw std::invalid_argument("Metric format is invalid. It must contain text/units (e.g., 'mg/dL' or '10^6/uL').");
+    }
+}
+
+void Parameter::validateReferenceValues(double min, double max) {
+    if (min >= max) {
+        throw std::invalid_argument("Minimum reference value must be strictly less than the maximum reference value.");
     }
 }
 

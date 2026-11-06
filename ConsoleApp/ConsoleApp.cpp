@@ -2,25 +2,113 @@
 #include <string>
 #include "../Core/headers/domain/TestTypeRepository.h"
 #include "../Core/headers/domain/ParameterRepository.h"
+#include "../Core/headers/domain/Parameter.h"
+#include "../Core/headers/domain/EmployeeRepository.h"
+#include "../Core/headers/domain/Employee.h"
 #include "../Core/headers/controllers/TestTypeController.h"
 #include "../Core/headers/controllers/ParameterController.h"
+#include "../Core/headers/controllers/EmployeeController.h"
+
 
 using namespace std;
+
+void runUS12(EmployeeRepository& empRepo) {
+    EmployeeController controller(empRepo);
+    string role, name, phone, email, doctorIndexNumber;
+
+    cout << "\n--- REGISTER AN EMPLOYEE ---" << endl;
+
+    cin.ignore();
+
+    while (true) {
+        cout << "Enter Role (e.g., Receptionist, Nurse, Specialist Doctor): ";
+        getline(cin, role);
+        try { Employee::validateRole(role); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Name: ";
+        getline(cin, name);
+        try { Employee::validateName(name); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Phone Number: ";
+        getline(cin, phone);
+        try { Employee::validatePhoneNumber(phone); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter E-mail Address: ";
+        getline(cin, email);
+        try { Employee::validateEmail(email); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    if (role == "Specialist Doctor") {
+        while (true) {
+            cout << "Enter Doctor Index Number: ";
+            getline(cin, doctorIndexNumber);
+            try { Employee::validateStringNotEmpty(doctorIndexNumber, "Doctor Index Number"); break; }
+            catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+        }
+    }
+
+    if (controller.createEmployee(role, name, phone, email, doctorIndexNumber)) {
+        cout << "\nEmployee created successfully! Confirm save? (Y/N): ";
+        char confirm;
+        cin >> confirm;
+        if (toupper(confirm) == 'Y') {
+            if (controller.saveEmployee()) {
+                cout << "Success: Employee saved in the system!" << endl;
+            } else {
+                cout << "Error: " << controller.getLastError() << endl; // Retorna erro de duplicação do Repo
+            }
+        } else {
+            cout << "Operation cancelled." << endl;
+        }
+    } else {
+        cout << "Error: " << controller.getLastError() << endl;
+    }
+}
 
 void runUS11(ParameterRepository& paramRepo) {
     ParameterController controller(paramRepo);
     string code, name, description, metric;
 
     cout << "\n--- REGISTER A PARAMETER ---" << endl;
-    cout << "Enter Code (5 alphanumeric chars): ";
-    cin >> code;
     cin.ignore();
-    cout << "Enter Name: ";
-    getline(cin, name);
-    cout << "Enter Description: ";
-    getline(cin, description);
-    cout << "Enter Metric: ";
-    getline(cin, metric);
+
+    while (true) {
+        cout << "Enter Code (5 alphanumeric chars): ";
+        getline(cin, code);
+        try { Parameter::validateCode(code); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Name: ";
+        getline(cin, name);
+        try { Parameter::validateName(name); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Description: ";
+        getline(cin, description);
+        try { Parameter::validateStringNotEmpty(description, "Description"); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Metric: ";
+        getline(cin, metric);
+        try { Parameter::validateMetric(metric); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
 
     char isNumeric;
     cout << "Is this a numeric metric with reference values? (Y/N): ";
@@ -30,10 +118,20 @@ void runUS11(ParameterRepository& paramRepo) {
     double minVal = 0.0, maxVal = 0.0;
 
     if (numeric) {
-        cout << "Enter Minimum Reference Value: ";
-        cin >> minVal;
-        cout << "Enter Maximum Reference Value: ";
-        cin >> maxVal;
+        while (true) {
+            cout << "Enter Minimum Reference Value: ";
+            cin >> minVal;
+            cout << "Enter Maximum Reference Value: ";
+            cin >> maxVal;
+
+            try {
+                Parameter::validateReferenceValues(minVal, maxVal);
+                break;
+            }
+            catch (const exception& e) {
+                cout << "Error: " << e.what() << "\n";
+            }
+        }
     }
 
     if (controller.createParameter(code, name, description, metric, numeric, minVal, maxVal)) {
@@ -44,16 +142,15 @@ void runUS11(ParameterRepository& paramRepo) {
             if (controller.saveParameter()) {
                 cout << "Success: Parameter saved in the system!" << endl;
             } else {
-                cout << "Error: Parameter Code already exists!" << endl;
+                cout << "Error: " << controller.getLastError() << endl;
             }
         } else {
             cout << "Operation cancelled." << endl;
         }
     } else {
-        cout << "Error: Invalid data. Check ACs (5 chars for Code, no empty fields)." << endl;
+        cout << "Error: " << controller.getLastError() << endl;
     }
 }
-// ... (A função runUS10 e main() continuam exatamente iguais) ...
 
 void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     TestTypeController controller(ttRepo);
@@ -117,31 +214,27 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
 }
 
 int main() {
-    // "Bases de dados" em memória
+    // Bases de dados em memória
     TestTypeRepository testTypeRepository;
     ParameterRepository parameterRepository;
+    EmployeeRepository employeeRepository; // <-- NOVO
 
     int option;
     do {
         cout << "\n=== MAIN MENU ===" << endl;
         cout << "1. Register a Parameter (US11)" << endl;
         cout << "2. Register a Test Type (US10)" << endl;
+        cout << "3. Register an Employee (US12)" << endl; // <-- NOVO
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
 
         switch (option) {
-            case 1:
-                runUS11(parameterRepository);
-                break;
-            case 2:
-                runUS10(testTypeRepository, parameterRepository);
-                break;
-            case 0:
-                cout << "Exiting..." << endl;
-                break;
-            default:
-                cout << "Invalid option!" << endl;
+        case 1: runUS11(parameterRepository); break;
+        case 2: runUS10(testTypeRepository, parameterRepository); break;
+        case 3: runUS12(employeeRepository); break; // <-- NOVO
+        case 0: cout << "Exiting..." << endl; break;
+        default: cout << "Invalid option!" << endl;
         }
     } while (option != 0);
 
