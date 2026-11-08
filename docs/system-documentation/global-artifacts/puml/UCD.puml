@@ -9,7 +9,6 @@ actor "Medical Lab\nTechnician" as MedLabTech
 actor "Clinical Chemistry\nTechnologist" as ChemTech
 actor "Specialist\nDoctor" as Doctor
 actor Client as Client
-actor System as System
 
 (UC01 - Register a new client) as RegisterClient
 (UC02 - Register a test to be performed) as RegisterTest
@@ -22,8 +21,6 @@ actor System as System
 (US11 - Register a parameter) as US11
 (US12 - Register an employee) as US12
 (US13 - View a list of employees by role) as US13
-
-(UC14 - Send notification to client) as SendNotification
 
 Admin --> US10
 Admin --> US11
@@ -40,6 +37,4 @@ ChemTech --> RecordResults
 Doctor --> WriteReport
 
 Client --> ViewResults
-
-System --> SendNotification
 @enduml
