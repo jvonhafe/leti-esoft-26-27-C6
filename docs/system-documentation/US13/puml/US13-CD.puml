@@ -1,44 +1,46 @@
 @startuml
-skinparam monochrome true
+title US13 - Class Diagram
+hide circle
 skinparam classAttributeIconSize 0
 
-class ConsoleApp {
-  + runUS13(empRepo: EmployeeRepository&)
+class EmployeeUI {
 }
 
 class EmployeeController {
-  - repository: EmployeeRepository&
-  + getEmployeesByRole(role: string): vector<Employee*>
+    + getEmployeesByRole(role: string) : List<Employee>
+}
+
+class Store {
+    + getEmployeeRepository() : EmployeeRepository
 }
 
 class EmployeeRepository {
-  - employees: vector<Employee*>
-  + getEmployeesByRole(role: string): vector<Employee*>
+    + validateRole(role: string) : bool
+    + getEmployeesByRole(role: string) : List<Employee>
 }
 
 class Employee {
-  # id: int
-  # role: string
-  # name: string
-  # phoneNumber: string
-  # email: string
-  + static validateRole(role: string)
-  + getId(): int
-  + getRole(): string
-  + getName(): string
-  + getPhoneNumber(): string
-  + getEmail(): string
+    - id : int
+    - role : string
+    - name : string
+    - phoneNumber : string
+    - email : string
+    + getId() : int
+    + getRole() : string
+    + getName() : string
+    + getPhoneNumber() : string
+    + getEmail() : string
 }
 
 class SpecialistDoctor {
-  - doctorIndexNumber: string
-  + getDoctorIndexNumber(): string
+    - doctorIndexNumber : string
+    + getDoctorIndexNumber() : string
 }
 
-ConsoleApp ..> EmployeeController
-ConsoleApp ..> Employee
-EmployeeController --> EmployeeRepository : uses
-EmployeeRepository "1" --> "*" Employee : stores
-Employee <|-- SpecialistDoctor : extends
-
+EmployeeUI .down.> EmployeeController
+EmployeeController .down.> Store
+EmployeeController .down.> EmployeeRepository
+Store "1" -right-> "1" EmployeeRepository : provides >
+EmployeeRepository "1" -down-> "*" Employee : stores >
+Employee <|-- SpecialistDoctor
 @enduml

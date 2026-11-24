@@ -17,6 +17,7 @@ class Store {
 
 class EmployeeRepository {
     + generateNextId() : int
+    + createEmployee(role, name, phone, email, docIndexNumber)
     + save(employee)
 }
 
@@ -37,8 +38,8 @@ class SpecialistDoctor {
 EmployeeUI .down.> EmployeeController
 EmployeeController .down.> Store
 EmployeeController .down.> EmployeeRepository
-EmployeeController .down.> Employee
-EmployeeController .down.> SpecialistDoctor
-EmployeeRepository "1" -> "*" Employee : stores
+Store "1" -> "1" EmployeeRepository : provides
+EmployeeRepository "1" -> "*" Employee : stores / creates
+EmployeeRepository .down.> SpecialistDoctor
 Employee <|-- SpecialistDoctor
 @enduml

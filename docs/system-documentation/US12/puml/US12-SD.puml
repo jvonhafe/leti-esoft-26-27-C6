@@ -1,39 +1,65 @@
 @startuml
+title US12 - Sequence Diagram
+
 autonumber
 actor "Administrator" as Admin
 participant ":EmployeeUI" as UI
 participant ":EmployeeController" as CTRL
-participant "Store::getInstance()" as Store
+participant ":Store" as Store
 participant "empRepo\n:EmployeeRepository" as EmpRepo
 participant "employee\n:Employee" as Emp
+participant "doctor\n:SpecialistDoctor" as Doc
 
 activate Admin
 Admin -> UI : asks to register a new employee
 activate UI
-UI --> Admin : requests data (role, name, phone, email, [doctor index number])
+UI --> Admin : requests employee role
 deactivate UI
 
-Admin -> UI : types requested data
+Admin -> UI : selects employee role
 activate UI
-UI -> CTRL : createEmployee(role, name, phone, email, [docIndexNumber])
-activate CTRL
-CTRL -> Store : empRepo = getEmployeeRepository()
-activate Store
-deactivate Store
-CTRL -> EmpRepo : generateNextId()
-activate EmpRepo
-EmpRepo --> CTRL : nextId
-deactivate EmpRepo
 
 alt role == "Specialist Doctor"
-    CTRL -> Emp** : create(nextId, role, name, phone, email, docIndexNumber)
+    UI --> Admin : requests data (name, phone, email, doctor index number)
+    deactivate UI
+    Admin -> UI : types requested data (including doctor index number)
+    activate UI
+    UI -> CTRL : createSpecialistDoctor(role, name, phone, email, docIndexNumber)
+    activate CTRL
+    CTRL -> Store : empRepo = getEmployeeRepository()
+    activate Store
+    Store --> CTRL : empRepo
+    deactivate Store
+    CTRL -> EmpRepo : createSpecialistDoctor(role, name, phone, email, docIndexNumber)
+    activate EmpRepo
+    EmpRepo -> EmpRepo : nextId = generateNextId()
+    EmpRepo -> Doc** : create(nextId, role, name, phone, email, docIndexNumber)
+    EmpRepo --> CTRL : doctor
+    deactivate EmpRepo
+    CTRL --> UI : doctor
+    deactivate CTRL
 else other roles
-    CTRL -> Emp** : create(nextId, role, name, phone, email)
+    UI --> Admin : requests data (name, phone, email)
+    deactivate UI
+    Admin -> UI : types requested data
+    activate UI
+    UI -> CTRL : createEmployee(role, name, phone, email)
+    activate CTRL
+    CTRL -> Store : empRepo = getEmployeeRepository()
+    activate Store
+    Store --> CTRL : empRepo
+    deactivate Store
+    CTRL -> EmpRepo : createEmployee(role, name, phone, email)
+    activate EmpRepo
+    EmpRepo -> EmpRepo : nextId = generateNextId()
+    EmpRepo -> Emp** : create(nextId, role, name, phone, email)
+    EmpRepo --> CTRL : employee
+    deactivate EmpRepo
+    CTRL --> UI : employee
+    deactivate CTRL
 end
 
-CTRL --> UI : employee
-deactivate CTRL
-UI --> Admin : shows all data (including ID) and requests confirmation
+UI --> Admin : shows all data (including generated ID) and requests confirmation
 deactivate UI
 
 Admin -> UI : confirms the data
@@ -42,6 +68,7 @@ UI -> CTRL : saveEmployee()
 activate CTRL
 CTRL -> EmpRepo : save(employee)
 activate EmpRepo
+EmpRepo -> EmpRepo : validateUniqueness(employee)
 EmpRepo --> CTRL : ok
 deactivate EmpRepo
 CTRL --> UI : ok

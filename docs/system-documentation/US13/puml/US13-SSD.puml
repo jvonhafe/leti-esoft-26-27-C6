@@ -1,6 +1,7 @@
 @startuml
+title US13 - System Sequence Diagram
+
 autonumber
-skinparam monochrome true
 actor "Administrator" as Admin
 participant ":System" as System
 
@@ -10,9 +11,19 @@ activate System
 System --> Admin : requests the role to filter by
 deactivate System
 
-Admin -> System : inputs the requested role (e.g., Receptionist)
+Admin -> System : inputs the requested role
 activate System
-System --> Admin : displays the filtered list of employees
+
+alt valid role
+    alt role == "Specialist Doctor"
+        System --> Admin : displays filtered list of employees (including Doctor Index Number)
+    else other roles
+        System --> Admin : displays filtered list of employees
+    end
+else invalid role
+    System --> Admin : informs invalid role error
+end
+
 deactivate System
 deactivate Admin
 @enduml

@@ -1,38 +1,49 @@
 @startuml
+title US13 - Sequence Diagram
+
 autonumber
-skinparam monochrome true
 actor "Administrator" as Admin
-participant ":ConsoleApp" as UI
-participant "Employee\n:Employee" as EmpDomain
-participant "controller\n:EmployeeController" as CTRL
-participant "repository\n:EmployeeRepository" as REPO
+participant ":EmployeeUI" as UI
+participant ":EmployeeController" as CTRL
+participant ":Store" as Store
+participant "empRepo\n:EmployeeRepository" as EmpRepo
 
 activate Admin
-Admin -> UI : selects "View Employees by Role (US13)"
+Admin -> UI : asks to view employees by role
 activate UI
 UI --> Admin : requests the role to filter by
 deactivate UI
 
-Admin -> UI : inputs role
+Admin -> UI : inputs the requested role
 activate UI
-
-UI -> EmpDomain : validateRole(role)
-activate EmpDomain
-EmpDomain --> UI : ok (valid role)
-deactivate EmpDomain
-
 UI -> CTRL : getEmployeesByRole(role)
 activate CTRL
+CTRL -> Store : empRepo = getEmployeeRepository()
+activate Store
+deactivate Store
 
-CTRL -> REPO : getEmployeesByRole(role)
-activate REPO
-REPO --> CTRL : filteredList
-deactivate REPO
+CTRL -> EmpRepo : isValid = validateRole(role)
+activate EmpRepo
+EmpRepo --> CTRL : isValid
+deactivate EmpRepo
 
-CTRL --> UI : filteredList
+alt isValid == true
+    CTRL -> EmpRepo : getEmployeesByRole(role)
+    activate EmpRepo
+    EmpRepo --> CTRL : filteredList
+    deactivate EmpRepo
+    CTRL --> UI : filteredList
+    alt role == "Specialist Doctor"
+        UI --> Admin : displays filtered list of employees (including Doctor Index Number)
+    else other roles
+        UI --> Admin : displays filtered list of employees
+    end
+else isValid == false
+    CTRL --> UI : error (invalid role)
+    UI --> Admin : informs invalid role error
+end
+
 deactivate CTRL
-
-UI --> Admin : displays the filtered list of employees
 deactivate UI
 deactivate Admin
 @enduml

@@ -8,17 +8,30 @@ participant ":System" as System
 activate Admin
 Admin -> System : asks to register a new employee
 activate System
-System --> Admin : requests data (role, name, phone, email, and doctor index number if applicable)
+System --> Admin : requests employee role
 deactivate System
 
-Admin -> System : types requested data
+Admin -> System : selects employee role
 activate System
-System --> Admin : shows all data and requests confirmation
+
+alt role == "Specialist Doctor"
+    System --> Admin : requests data (name, phone, email, doctor index number)
+    deactivate System
+    Admin -> System : types requested data (including doctor index number)
+    activate System
+else other roles
+    System --> Admin : requests data (name, phone, email)
+    deactivate System
+    Admin -> System : types requested data
+    activate System
+end
+
+System --> Admin : shows all data (including generated ID) and requests confirmation
 deactivate System
 
 Admin -> System : confirms the data
 activate System
-System --> Admin : informs operation success and displays generated sequential ID
+System --> Admin : informs operation success
 deactivate System
 deactivate Admin
 @enduml

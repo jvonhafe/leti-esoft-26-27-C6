@@ -1,24 +1,24 @@
 @startuml
-skinparam monochrome true
-skinparam packageStyle rectangle
+title US13 - Domain Model Excerpt
+hide methods
+hide circle
 skinparam classAttributeIconSize 0
 
-class Clinic {
+class Administrator {
 }
 
 class Employee {
-  - int id
-  - string role
-  - string name
-  - string phoneNumber
-  - string email
+    id
+    role
+    name
+    phoneNumber
+    email
 }
 
 class SpecialistDoctor {
-  - string doctorIndexNumber
+    doctorIndexNumber
 }
 
-Clinic "1" --> "*" Employee : employs >
-Employee <|-- SpecialistDoctor : is a >
-
+Employee <|-- SpecialistDoctor
+Administrator "1" -- "*" Employee : views >
 @enduml
