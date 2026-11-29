@@ -7,6 +7,7 @@ class ParameterUI {
 
 class ParameterController {
     + createParameter(code, name, description, metric, min, max)
+    + createParameter(code, name, description, metric)
     + saveParameter()
 }
 
@@ -16,7 +17,10 @@ class Store {
 }
 
 class ParameterRepository {
+    + createParameter(code, name, description, metric, min, max)
+    + createParameter(code, name, description, metric)
     + save(parameter)
+    - validateUniqueness(parameter)
 }
 
 class Parameter {
@@ -27,11 +31,13 @@ class Parameter {
     - minimumReferenceValue
     - maximumReferenceValue
     + Parameter(code, name, description, metric, min, max)
+    + Parameter(code, name, description, metric)
 }
 
 ParameterUI .down.> ParameterController
 ParameterController .down.> Store
 ParameterController .down.> ParameterRepository
 ParameterController .down.> Parameter
+Store "1" -> "1" ParameterRepository : holds
 ParameterRepository "1" -> "*" Parameter : stores
 @enduml

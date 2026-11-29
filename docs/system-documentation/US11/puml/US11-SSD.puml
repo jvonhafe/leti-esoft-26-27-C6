@@ -8,11 +8,20 @@ participant ":System" as System
 activate Admin
 Admin -> System : asks to create a new parameter
 activate System
-System --> Admin : requests data (code, name, description, metric, min value, max value)
+System --> Admin : requests data (code, name, description, metric, metric type)
 deactivate System
 
 Admin -> System : types requested data
 activate System
+
+opt metric is numeric
+    System --> Admin : requests reference values (minimum, maximum)
+    deactivate System
+
+    Admin -> System : types reference values
+    activate System
+end
+
 System --> Admin : shows all data and requests confirmation
 deactivate System
 

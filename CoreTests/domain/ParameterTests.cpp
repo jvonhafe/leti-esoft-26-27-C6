@@ -36,3 +36,12 @@ TEST(ParameterRepositoryTest, CannotSaveWithDuplicateCode) {
     Parameter duplicateParam("P0001", "WBC", "White Blood Cells", "10^9/L", true, 4.5, 11.0);
     EXPECT_FALSE(repo.save(duplicateParam));
 }
+
+TEST(ParameterTest, NonNumericMetricDoesNotRequireReferenceValues) {
+    EXPECT_NO_THROW(Parameter("P0002", "Covid Result", "Covid-19 test result", "pos/neg", false));
+}
+
+TEST(ParameterTest, NumericMetricRequiresMinimumLessThanMaximum) {
+    EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 5.5, 4.0), std::invalid_argument);
+    EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 4.0), std::invalid_argument);
+}

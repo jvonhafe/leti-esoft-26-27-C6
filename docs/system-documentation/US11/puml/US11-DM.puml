@@ -8,12 +8,17 @@ class Administrator {
 
 class Parameter {
     code
-    shortName
+    name
     description
     metric
     minimumReferenceValue
     maximumReferenceValue
 }
 
-Administrator "1" -- "*" Parameter : registers >
+note right of Parameter
+    Reference values (minimum and maximum)
+    only apply to numeric metrics.
+end note
+
+Administrator "1" -- "*" Parameter : manages >
 @enduml
