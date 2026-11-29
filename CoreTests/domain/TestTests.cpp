@@ -3,7 +3,7 @@
 #include "../../Core/headers/domain/InMemoryTestRepository.h"
 #include "../../Core/headers/domain/InMemoryLaboratoryRepository.h"
 #include "../../Core/headers/domain/InMemoryClientRepository.h"
-#include "../../Core/headers/domain/TestTypeRepository.h"
+#include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
 #include "../../Core/headers/controllers/RegisterTestController.h"
 
 class TestUS21Fixture : public ::testing::Test {
@@ -11,7 +11,7 @@ protected:
     InMemoryTestRepository testRepo;
     InMemoryLaboratoryRepository labRepo;
     InMemoryClientRepository clientRepo;
-    TestTypeRepository ttRepo;
+    InMemoryTestTypeRepository ttRepo;
 
     ClinicalAnalysisLaboratory sampleLab{"LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"};
     Client sampleClient{"12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"};

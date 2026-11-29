@@ -5,20 +5,20 @@
 #include <string>
 #include <vector>
 #include "../domain/ILaboratoryRepository.h"
-#include "../domain/TestTypeRepository.h"
+#include "../domain/ITestTypeRepository.h"
 #include "../domain/ClinicalAnalysisLaboratory.h"
 
 // US14 - Register a clinical analysis laboratory.
 class RegisterLaboratoryController {
 private:
     ILaboratoryRepository& labRepo;
-    TestTypeRepository& testTypeRepo;
+    ITestTypeRepository& testTypeRepo;
     std::optional<ClinicalAnalysisLaboratory> currentLaboratory;
     std::string lastError;
 
 public:
     RegisterLaboratoryController(ILaboratoryRepository& labRepo,
-                                 TestTypeRepository& testTypeRepo);
+                                 ITestTypeRepository& testTypeRepo);
 
     std::vector<TestType> getTestTypes() const;
 

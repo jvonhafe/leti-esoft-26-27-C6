@@ -1,8 +1,9 @@
 @startuml
-skinparam monochrome true
 title US10 - Class Diagram
 hide circle
 skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 45
 
 class TestTypeUI {
 }
@@ -14,18 +15,22 @@ class TestTypeController {
 }
 
 class Store {
-    + getParameterRepository() : ParameterRepository
-    + getTestTypeRepository() : TestTypeRepository
+    + static getInstance() : Store
+    + getParameterRepository() : IParameterRepository
+    + getTestTypeRepository() : ITestTypeRepository
 }
 
-class ParameterRepository {
-    + getParameters() : List<Parameter>
-}
-
-class TestTypeRepository {
+interface ITestTypeRepository {
     + createTestType(internalCode, nhsCode, description, selectedParameters) : TestType
     + save(testType) : bool
-    + validateUniqueness(testType) : bool
+}
+
+class InMemoryTestTypeRepository {
+    - validateUniqueness(testType) : bool
+}
+
+interface IParameterRepository {
+    + getParameters() : List<Parameter>
 }
 
 class TestType {
@@ -46,12 +51,15 @@ class Parameter {
 
 TestTypeUI .down.> TestTypeController
 TestTypeController .down.> Store
-TestTypeController .down.> ParameterRepository
-TestTypeController .down.> TestTypeRepository
-TestTypeController .down.> TestType
-Store "1" -down-> "1" ParameterRepository : provides >
-Store "1" -down-> "1" TestTypeRepository : provides >
-ParameterRepository "1" -down-> "*" Parameter : stores >
-TestTypeRepository "1" -down-> "*" TestType : stores / creates >
+
+Store "1" -down-> "1" ITestTypeRepository : provides >
+Store "1" -down-> "1" IParameterRepository : provides >
+
+ITestTypeRepository -[hidden]right- IParameterRepository
+
+ITestTypeRepository <|.left. InMemoryTestTypeRepository
+
+ITestTypeRepository "1" -down-> "*" TestType : stores / creates >
+IParameterRepository "1" -down-> "*" Parameter : stores >
 TestType "1" -right-> "1..*" Parameter : measures >
 @enduml

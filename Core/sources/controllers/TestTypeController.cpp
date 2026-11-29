@@ -1,29 +1,35 @@
 #include "../../headers/controllers/TestTypeController.h"
+#include <exception>
 
-TestTypeController::TestTypeController(TestTypeRepository& repo) 
-    : repository(repo), currentTestType(nullptr) {}
-
-TestTypeController::~TestTypeController() {
-    delete currentTestType;
-}
+TestTypeController::TestTypeController(ITestTypeRepository& repo)
+    : repository(repo) {}
 
 bool TestTypeController::createTestType(const std::string& internalCode, const std::string& nhsCode, const std::string& description, const std::vector<Parameter>& selectedParameters) {
+    lastError.clear();
+    currentTestType.reset();
     try {
-        currentTestType = new TestType(internalCode, nhsCode, description, selectedParameters);
+        currentTestType = repository.createTestType(internalCode, nhsCode, description, selectedParameters);
         return true;
-    } catch (...) {
-        return false; // Falhou as validações (ex: código não tem 4 dígitos)
+    } catch (const std::exception& e) {
+        lastError = e.what();   // validations failed (e.g. internal code does not have 4 digits)
+        return false;
     }
 }
 
 bool TestTypeController::saveTestType() {
-    if (currentTestType != nullptr) {
-        bool success = repository.save(*currentTestType);
-        if (success) {
-            delete currentTestType; // Limpa após guardar
-            currentTestType = nullptr;
-        }
-        return success;
+    if (!currentTestType.has_value()) {
+        lastError = "No test type data to save.";
+        return false;
     }
-    return false;
+    if (!repository.save(*currentTestType)) {
+        lastError = "Internal Code or NHS Code already exists!";
+        return false;
+    }
+    currentTestType.reset();
+    lastError.clear();
+    return true;
+}
+
+std::string TestTypeController::getLastError() const {
+    return lastError;
 }

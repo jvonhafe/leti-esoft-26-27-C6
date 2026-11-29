@@ -7,7 +7,7 @@
 #include "../domain/ITestRepository.h"
 #include "../domain/ILaboratoryRepository.h"
 #include "../domain/IClientRepository.h"
-#include "../domain/TestTypeRepository.h"
+#include "../domain/ITestTypeRepository.h"
 #include "../domain/Test.h"
 
 class RegisterTestController {
@@ -15,7 +15,7 @@ private:
     ITestRepository& testRepo;
     ILaboratoryRepository& labRepo;
     IClientRepository& clientRepo;
-    TestTypeRepository& testTypeRepo;
+    ITestTypeRepository& testTypeRepo;
 
     std::optional<Test> currentTest;
     std::string lastError;
@@ -24,7 +24,7 @@ public:
     RegisterTestController(ITestRepository& testRepo,
                            ILaboratoryRepository& labRepo,
                            IClientRepository& clientRepo,
-                           TestTypeRepository& testTypeRepo);
+                           ITestTypeRepository& testTypeRepo);
     ~RegisterTestController();
 
     std::vector<ClinicalAnalysisLaboratory> getLaboratories() const;

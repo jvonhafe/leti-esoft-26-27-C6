@@ -4,9 +4,11 @@ add_library(Core
         headers/domain/shared/StringUtils.h
         # Headers - Domain
         headers/domain/TestType.h
-        headers/domain/TestTypeRepository.h
+        headers/domain/ITestTypeRepository.h
+        headers/domain/InMemoryTestTypeRepository.h
         headers/domain/Parameter.h
-        headers/domain/ParameterRepository.h
+        headers/domain/IParameterRepository.h
+        headers/domain/InMemoryParameterRepository.h
         headers/domain/Employee.h
         headers/domain/IEmployeeRepository.h
         headers/domain/InMemoryEmployeeRepository.h
@@ -34,9 +36,9 @@ add_library(Core
         sources/domain/shared/StringUtils.cpp
         # Sources - Domain
         sources/domain/TestType.cpp
-        sources/domain/TestTypeRepository.cpp
+        sources/domain/InMemoryTestTypeRepository.cpp
         sources/domain/Parameter.cpp
-        sources/domain/ParameterRepository.cpp
+        sources/domain/InMemoryParameterRepository.cpp
         sources/domain/Employee.cpp
         sources/domain/InMemoryEmployeeRepository.cpp
         sources/domain/SpecialistDoctor.cpp

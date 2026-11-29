@@ -1,18 +1,28 @@
 #include "../../headers/controllers/ParameterController.h"
-#include <stdexcept>
+#include <exception>
 
-ParameterController::ParameterController(ParameterRepository& repo)
-    : repository(repo), currentParameter(nullptr), lastError("") {}
+ParameterController::ParameterController(IParameterRepository& repo)
+    : repository(repo) {}
 
-ParameterController::~ParameterController() {
-    delete currentParameter;
+bool ParameterController::createParameter(const std::string& code, const std::string& name, const std::string& description,
+                                          const std::string& metric, double min, double max) {
+    lastError.clear();
+    currentParameter.reset();
+    try {
+        currentParameter = repository.createParameter(code, name, description, metric, min, max);
+        return true;
+    } catch (const std::exception& e) {
+        lastError = e.what();
+        return false;
+    }
 }
 
 bool ParameterController::createParameter(const std::string& code, const std::string& name, const std::string& description,
-                                          const std::string& metric, bool isNumericMetric, double min, double max) {
+                                          const std::string& metric) {
+    lastError.clear();
+    currentParameter.reset();
     try {
-        currentParameter = new Parameter(code, name, description, metric, isNumericMetric, min, max);
-        lastError = "";
+        currentParameter = repository.createParameter(code, name, description, metric);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -21,19 +31,17 @@ bool ParameterController::createParameter(const std::string& code, const std::st
 }
 
 bool ParameterController::saveParameter() {
-    if (currentParameter != nullptr) {
-        bool success = repository.save(*currentParameter);
-        if (success) {
-            delete currentParameter;
-            currentParameter = nullptr;
-            lastError = "";
-        } else {
-            lastError = "Parameter Code already exists in the system!";
-        }
-        return success;
+    if (!currentParameter.has_value()) {
+        lastError = "No parameter data to save.";
+        return false;
     }
-    lastError = "No parameter data to save.";
-    return false;
+    if (!repository.save(*currentParameter)) {
+        lastError = "Parameter Code already exists in the system!";
+        return false;
+    }
+    currentParameter.reset();
+    lastError.clear();
+    return true;
 }
 
 std::string ParameterController::getLastError() const {

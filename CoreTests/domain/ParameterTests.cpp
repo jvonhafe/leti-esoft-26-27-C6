@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include "../../Core/headers/domain/Parameter.h"
-#include "../../Core/headers/domain/ParameterRepository.h"
+#include "../../Core/headers/domain/InMemoryParameterRepository.h"
+#include "../../Core/headers/controllers/ParameterController.h"
 
 TEST(ParameterTest, CodeHasExactly5AlphanumericChars) {
     EXPECT_NO_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 5.5));
@@ -29,7 +30,7 @@ TEST(ParameterTest, ThrowsWhenMetricIsEmpty) {
 }
 
 TEST(ParameterRepositoryTest, CannotSaveWithDuplicateCode) {
-    ParameterRepository repo;
+    InMemoryParameterRepository repo;
     Parameter firstParam("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 5.5);
     EXPECT_TRUE(repo.save(firstParam));
 
@@ -44,4 +45,68 @@ TEST(ParameterTest, NonNumericMetricDoesNotRequireReferenceValues) {
 TEST(ParameterTest, NumericMetricRequiresMinimumLessThanMaximum) {
     EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 5.5, 4.0), std::invalid_argument);
     EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 4.0), std::invalid_argument);
+}
+
+// ---------- Repository as Creator ----------
+
+TEST(ParameterRepositoryTest, CreatesNumericParameterWithoutStoringIt) {
+    InMemoryParameterRepository repo;
+    Parameter p = repo.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5);
+    EXPECT_TRUE(p.getIsNumericMetric());
+    EXPECT_EQ(p.getMinimumReferenceValue(), 4.0);
+    EXPECT_TRUE(repo.getParameters().empty());   // only stored by save()
+}
+
+TEST(ParameterRepositoryTest, CreatesNonNumericParameter) {
+    InMemoryParameterRepository repo;
+    Parameter p = repo.createParameter("P0002", "Covid Result", "Covid-19 test result", "pos/neg");
+    EXPECT_FALSE(p.getIsNumericMetric());
+}
+
+TEST(ParameterRepositoryTest, CreateThrowsWhenDataIsInvalid) {
+    InMemoryParameterRepository repo;
+    EXPECT_THROW(repo.createParameter("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5), std::invalid_argument);
+}
+
+// ---------- Controller (US11 flow) ----------
+
+TEST(ParameterControllerTest, CreatesAndSavesNumericParameter) {
+    InMemoryParameterRepository repo;
+    ParameterController controller(repo);
+
+    ASSERT_TRUE(controller.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
+    EXPECT_TRUE(controller.saveParameter());
+    EXPECT_EQ(repo.getParameters().size(), 1u);
+}
+
+TEST(ParameterControllerTest, CreatesAndSavesNonNumericParameter) {
+    InMemoryParameterRepository repo;
+    ParameterController controller(repo);
+
+    ASSERT_TRUE(controller.createParameter("P0002", "Covid Result", "Covid-19 test result", "pos/neg"));
+    EXPECT_TRUE(controller.saveParameter());
+    EXPECT_FALSE(repo.getParameters()[0].getIsNumericMetric());
+}
+
+TEST(ParameterControllerTest, InvalidDataIsReportedAndNothingIsSaved) {
+    InMemoryParameterRepository repo;
+    ParameterController controller(repo);
+
+    EXPECT_FALSE(controller.createParameter("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
+    EXPECT_FALSE(controller.getLastError().empty());
+    EXPECT_FALSE(controller.saveParameter());
+    EXPECT_TRUE(repo.getParameters().empty());
+}
+
+TEST(ParameterControllerTest, DuplicateCodeIsReportedOnSave) {
+    InMemoryParameterRepository repo;
+    ParameterController first(repo);
+    ASSERT_TRUE(first.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
+    ASSERT_TRUE(first.saveParameter());
+
+    ParameterController second(repo);
+    ASSERT_TRUE(second.createParameter("P0001", "WBC", "White Blood Cells", "10^9/L", 4.5, 11.0));
+    EXPECT_FALSE(second.saveParameter());
+    EXPECT_FALSE(second.getLastError().empty());
+    EXPECT_EQ(repo.getParameters().size(), 1u);
 }

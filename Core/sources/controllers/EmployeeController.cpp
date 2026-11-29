@@ -1,25 +1,29 @@
-#include "../../headers/domain/IEmployeeRepository.h"
 #include "../../headers/controllers/EmployeeController.h"
-#include <stdexcept>
+#include <exception>
 
 EmployeeController::EmployeeController(IEmployeeRepository& repo)
-    : repository(repo), currentEmployee(nullptr), lastError("") {}
-
-EmployeeController::~EmployeeController() {
-    delete currentEmployee;
-}
+    : repository(repo) {}
 
 bool EmployeeController::createEmployee(const std::string& role, const std::string& name,
-                                        const std::string& phoneNumber, const std::string& email,
-                                        const std::string& doctorIndexNumber) {
+                                        const std::string& phoneNumber, const std::string& email) {
+    lastError.clear();
+    currentEmployee.reset();
     try {
-        int nextId = repository.generateNextId();
+        currentEmployee = repository.createEmployee(role, name, phoneNumber, email);
+        return true;
+    } catch (const std::exception& e) {
+        lastError = e.what();
+        return false;
+    }
+}
 
-        if (role == "Specialist Doctor") {
-            currentEmployee = repository.createEmployee(role, name, phoneNumber, email, doctorIndexNumber);        } else {
-            currentEmployee = new Employee(nextId, role, name, phoneNumber, email);
-        }
-        lastError = "";
+bool EmployeeController::createSpecialistDoctor(const std::string& role, const std::string& name,
+                                                const std::string& phoneNumber, const std::string& email,
+                                                const std::string& doctorIndexNumber) {
+    lastError.clear();
+    currentEmployee.reset();
+    try {
+        currentEmployee = repository.createSpecialistDoctor(role, name, phoneNumber, email, doctorIndexNumber);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -28,24 +32,23 @@ bool EmployeeController::createEmployee(const std::string& role, const std::stri
 }
 
 bool EmployeeController::saveEmployee() {
-    if (currentEmployee != nullptr) {
-        bool success = repository.save(currentEmployee);
-        if (success) {
-            currentEmployee = nullptr;
-            lastError = "";
-        } else {
-            lastError = "Phone Number or E-mail already exists in the system!";
-        }
-        return success;
+    if (currentEmployee == nullptr) {
+        lastError = "No employee data to save.";
+        return false;
     }
-    lastError = "No employee data to save.";
-    return false;
+    if (!repository.save(currentEmployee)) {
+        lastError = "Phone Number or E-mail already exists in the system!";
+        return false;
+    }
+    currentEmployee.reset();
+    lastError.clear();
+    return true;
 }
 
 std::string EmployeeController::getLastError() const {
     return lastError;
 }
 
-std::vector<Employee*> EmployeeController::getEmployeesByRole(const std::string& role) const {
+std::vector<std::shared_ptr<Employee>> EmployeeController::getEmployeesByRole(const std::string& role) const {
     return repository.getEmployeesByRole(role);
 }

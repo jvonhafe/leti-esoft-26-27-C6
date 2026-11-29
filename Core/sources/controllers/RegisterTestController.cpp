@@ -3,7 +3,7 @@
 RegisterTestController::RegisterTestController(ITestRepository& testRepo,
                                                ILaboratoryRepository& labRepo,
                                                IClientRepository& clientRepo,
-                                               TestTypeRepository& testTypeRepo)
+                                               ITestTypeRepository& testTypeRepo)
     : testRepo(testRepo),
       labRepo(labRepo),
       clientRepo(clientRepo),

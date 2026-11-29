@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include "../../Core/headers/domain/ClinicalAnalysisLaboratory.h"
 #include "../../Core/headers/domain/InMemoryLaboratoryRepository.h"
-#include "../../Core/headers/domain/TestTypeRepository.h"
+#include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
 #include "../../Core/headers/controllers/RegisterLaboratoryController.h"
 
 //Domain validation
@@ -92,7 +92,7 @@ TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateCode) {
 class RegisterLaboratoryControllerFixture : public ::testing::Test {
 protected:
     InMemoryLaboratoryRepository labRepo;
-    TestTypeRepository ttRepo;
+    InMemoryTestTypeRepository ttRepo;
     Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0};
     TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
 

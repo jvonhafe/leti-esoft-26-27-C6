@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include "../../Core/headers/domain/TestType.h"
-#include "../../Core/headers/domain/TestTypeRepository.h"
+#include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
+#include "../../Core/headers/controllers/TestTypeController.h"
 
 class TestTypeFixture : public ::testing::Test {
 protected:
@@ -37,7 +38,7 @@ TEST_F(TestTypeFixture, NHSCodeThrowsWhenContainsSpecialChars) {
 }
 
 TEST(TestTypeRepositoryTest, CannotSaveWithDuplicateCodes) {
-    TestTypeRepository repo;
+    InMemoryTestTypeRepository repo;
     std::vector<Parameter> p;
     TestType baseType("1234", "NHS12", "Base Test", p);
     repo.save(baseType);
@@ -46,5 +47,53 @@ TEST(TestTypeRepositoryTest, CannotSaveWithDuplicateCodes) {
     EXPECT_FALSE(repo.save(duplicateInternal));
 
     TestType duplicateNHS("9999", "NHS12", "Another Test", p);
-    EXPECT_FALSE(repo.save(duplicateNHS)); 
+    EXPECT_FALSE(repo.save(duplicateNHS));
+}
+
+// ---------- Repository as Creator ----------
+
+TEST_F(TestTypeFixture, RepositoryCreatesTestTypeWithoutStoringIt) {
+    InMemoryTestTypeRepository repo;
+    TestType t = repo.createTestType("1234", "NHS12", "Blood Test", validParams);
+    EXPECT_EQ(t.getDescription(), "Blood Test");
+    EXPECT_TRUE(repo.getTestTypes().empty());   // only stored by save()
+}
+
+TEST_F(TestTypeFixture, RepositoryCreateThrowsWhenDataIsInvalid) {
+    InMemoryTestTypeRepository repo;
+    EXPECT_THROW(repo.createTestType("12", "NHS12", "Blood Test", validParams), std::invalid_argument);
+}
+
+// ---------- Controller (US10 flow) ----------
+
+TEST_F(TestTypeFixture, ControllerCreatesAndSavesTestType) {
+    InMemoryTestTypeRepository repo;
+    TestTypeController controller(repo);
+
+    ASSERT_TRUE(controller.createTestType("1234", "NHS12", "Blood Test", validParams));
+    EXPECT_TRUE(controller.saveTestType());
+    EXPECT_EQ(repo.getTestTypes().size(), 1u);
+}
+
+TEST_F(TestTypeFixture, ControllerReportsInvalidDataAndSavesNothing) {
+    InMemoryTestTypeRepository repo;
+    TestTypeController controller(repo);
+
+    EXPECT_FALSE(controller.createTestType("12", "NHS12", "Blood Test", validParams));
+    EXPECT_FALSE(controller.getLastError().empty());
+    EXPECT_FALSE(controller.saveTestType());
+    EXPECT_TRUE(repo.getTestTypes().empty());
+}
+
+TEST_F(TestTypeFixture, ControllerReportsDuplicateCodeOnSave) {
+    InMemoryTestTypeRepository repo;
+    TestTypeController first(repo);
+    ASSERT_TRUE(first.createTestType("1234", "NHS12", "Blood Test", validParams));
+    ASSERT_TRUE(first.saveTestType());
+
+    TestTypeController second(repo);
+    ASSERT_TRUE(second.createTestType("1234", "NHS99", "Other Test", validParams));
+    EXPECT_FALSE(second.saveTestType());
+    EXPECT_FALSE(second.getLastError().empty());
+    EXPECT_EQ(repo.getTestTypes().size(), 1u);
 }

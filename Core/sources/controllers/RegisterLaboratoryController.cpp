@@ -2,7 +2,7 @@
 #include <exception>
 
 RegisterLaboratoryController::RegisterLaboratoryController(ILaboratoryRepository& labRepo,
-                                                           TestTypeRepository& testTypeRepo)
+                                                           ITestTypeRepository& testTypeRepo)
     : labRepo(labRepo), testTypeRepo(testTypeRepo) {}
 
 std::vector<TestType> RegisterLaboratoryController::getTestTypes() const {

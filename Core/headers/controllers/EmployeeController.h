@@ -1,28 +1,34 @@
 #ifndef EMPLOYEECONTROLLER_H
 #define EMPLOYEECONTROLLER_H
 
-#include "../domain/IEmployeeRepository.h"
-#include "../domain/SpecialistDoctor.h"
+#include <memory>
 #include <string>
 #include <vector>
+#include "../domain/IEmployeeRepository.h"
+#include "../domain/SpecialistDoctor.h"
 
+// US12 (register an employee) and US13 (view employees by role).
+// The controller only coordinates the use cases: the Employee is created by the repository (Creator).
 class EmployeeController {
 private:
     IEmployeeRepository& repository;
-    Employee* currentEmployee;
+    std::shared_ptr<Employee> currentEmployee;
     std::string lastError;
 
 public:
     explicit EmployeeController(IEmployeeRepository& repo);
-    ~EmployeeController();
 
+    // Any role except Specialist Doctor.
     bool createEmployee(const std::string& role, const std::string& name,
-                        const std::string& phoneNumber, const std::string& email,
-                        const std::string& doctorIndexNumber = "");
+                        const std::string& phoneNumber, const std::string& email);
+    // Specialist Doctor (extra doctor index number).
+    bool createSpecialistDoctor(const std::string& role, const std::string& name,
+                                const std::string& phoneNumber, const std::string& email,
+                                const std::string& doctorIndexNumber);
     bool saveEmployee();
 
     std::string getLastError() const;
-    std::vector<Employee*> getEmployeesByRole(const std::string& role) const;
+    std::vector<std::shared_ptr<Employee>> getEmployeesByRole(const std::string& role) const;
 };
 
 #endif // EMPLOYEECONTROLLER_H

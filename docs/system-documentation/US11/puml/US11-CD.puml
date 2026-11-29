@@ -1,4 +1,5 @@
 @startuml
+title US11 - Class Diagram
 hide circle
 skinparam classAttributeIconSize 0
 
@@ -6,38 +7,42 @@ class ParameterUI {
 }
 
 class ParameterController {
-    + createParameter(code, name, description, metric, min, max)
-    + createParameter(code, name, description, metric)
-    + saveParameter()
+    + createParameter(code, name, description, metric, min, max) : Parameter
+    + createParameter(code, name, description, metric) : Parameter
+    + saveParameter() : bool
 }
 
 class Store {
-    + static getInstance()
-    + getParameterRepository()
+    + static getInstance() : Store
+    + getParameterRepository() : IParameterRepository
 }
 
-class ParameterRepository {
-    + createParameter(code, name, description, metric, min, max)
-    + createParameter(code, name, description, metric)
-    + save(parameter)
-    - validateUniqueness(parameter)
+interface IParameterRepository {
+    + createParameter(code, name, description, metric, min, max) : Parameter
+    + createParameter(code, name, description, metric) : Parameter
+    + save(parameter) : bool
+    + existsByCode(code) : bool
+    + getParameters() : List<Parameter>
+}
+
+class InMemoryParameterRepository {
+    - validateUniqueness(parameter) : bool
 }
 
 class Parameter {
-    - code
-    - name
-    - description
-    - metric
-    - minimumReferenceValue
-    - maximumReferenceValue
+    - code : string
+    - name : string
+    - description : string
+    - metric : string
+    - minimumReferenceValue : double
+    - maximumReferenceValue : double
     + Parameter(code, name, description, metric, min, max)
     + Parameter(code, name, description, metric)
 }
 
 ParameterUI .down.> ParameterController
 ParameterController .down.> Store
-ParameterController .down.> ParameterRepository
-ParameterController .down.> Parameter
-Store "1" -> "1" ParameterRepository : holds
-ParameterRepository "1" -> "*" Parameter : stores
+Store "1" -> "1" IParameterRepository : holds >
+IParameterRepository "1" -> "*" Parameter : stores / creates >
+IParameterRepository <|.. InMemoryParameterRepository
 @enduml

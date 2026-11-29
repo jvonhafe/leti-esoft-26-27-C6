@@ -1,8 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "../Core/headers/domain/TestTypeRepository.h"
-#include "../Core/headers/domain/ParameterRepository.h"
+#include "../Core/headers/domain/InMemoryTestTypeRepository.h"
+#include "../Core/headers/domain/InMemoryParameterRepository.h"
 #include "../Core/headers/domain/Parameter.h"
 #include "../Core/headers/domain/InMemoryEmployeeRepository.h"
 #include "../Core/headers/domain/Employee.h"
@@ -39,19 +39,19 @@ void runUS13(IEmployeeRepository& empRepo) {
         }
     }
 
-    vector<Employee*> list = controller.getEmployeesByRole(role);
+    vector<shared_ptr<Employee>> list = controller.getEmployeesByRole(role);
 
     if (list.empty()) {
         cout << "\nNo employees found with the role: '" << role << "'." << endl;
     } else {
         cout << "\n--- LIST OF " << role << "S ---" << endl;
-        for (Employee* emp : list) {
+        for (const auto& emp : list) {
             cout << "ID: " << emp->getId()
                  << " | Name: " << emp->getName()
                  << " | Phone: " << emp->getPhoneNumber()
                  << " | E-mail: " << emp->getEmail();
 
-            SpecialistDoctor* doctor = dynamic_cast<SpecialistDoctor*>(emp);
+            shared_ptr<SpecialistDoctor> doctor = dynamic_pointer_cast<SpecialistDoctor>(emp);
             if (doctor != nullptr) {
                 cout << " | Doctor Index: " << doctor->getDoctorIndexNumber();
             }
@@ -83,12 +83,11 @@ void runUS12(IEmployeeRepository& empRepo) {
     }
 
     while (true) {
-        cout << "Enter Phone Number (9 or 11 digits): ";
+        cout << "Enter Phone Number: ";
         getline(cin, phone);
         try { Employee::validatePhoneNumber(phone); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
-
 
     while (true) {
         cout << "Enter E-mail Address: ";
@@ -106,7 +105,11 @@ void runUS12(IEmployeeRepository& empRepo) {
         }
     }
 
-    if (controller.createEmployee(role, name, phone, email, doctorIndexNumber)) {
+    bool created = (role == "Specialist Doctor")
+        ? controller.createSpecialistDoctor(role, name, phone, email, doctorIndexNumber)
+        : controller.createEmployee(role, name, phone, email);
+
+    if (created) {
         cout << "\nEmployee created successfully! Confirm save? (Y/N): ";
         char confirm;
         cin >> confirm;
@@ -124,7 +127,7 @@ void runUS12(IEmployeeRepository& empRepo) {
     }
 }
 
-void runUS11(ParameterRepository& paramRepo) {
+void runUS11(IParameterRepository& paramRepo) {
     ParameterController controller(paramRepo);
     string code, name, description, metric;
 
@@ -183,7 +186,11 @@ void runUS11(ParameterRepository& paramRepo) {
         }
     }
 
-    if (controller.createParameter(code, name, description, metric, numeric, minVal, maxVal)) {
+    bool created = numeric
+        ? controller.createParameter(code, name, description, metric, minVal, maxVal)
+        : controller.createParameter(code, name, description, metric);
+
+    if (created) {
         cout << "\nParameter created successfully! Confirm save? (Y/N): ";
         char confirm;
         cin >> confirm;
@@ -201,7 +208,7 @@ void runUS11(ParameterRepository& paramRepo) {
     }
 }
 
-void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
+void runUS10(ITestTypeRepository& ttRepo, IParameterRepository& paramRepo) {
     TestTypeController controller(ttRepo);
     string internalCode, nhsCode, description;
 
@@ -251,17 +258,17 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
             if (controller.saveTestType()) {
                 cout << "Success: Test Type saved in the system!" << endl;
             } else {
-                cout << "Error: Internal Code or NHS Code already exists!" << endl;
+                cout << "Error: " << controller.getLastError() << endl;
             }
         } else {
             cout << "Operation cancelled." << endl;
         }
     } else {
-        cout << "Error: Invalid data provided. Check ACs." << endl;
+        cout << "Error: " << controller.getLastError() << endl;
     }
 }
 
-void runUS14(ILaboratoryRepository& labRepo, TestTypeRepository& ttRepo) {
+void runUS14(ILaboratoryRepository& labRepo, ITestTypeRepository& ttRepo) {
     RegisterLaboratoryController controller(labRepo, ttRepo);
     string code, name, address, phoneNumber, tin;
 
@@ -359,7 +366,7 @@ void runUS14(ILaboratoryRepository& labRepo, TestTypeRepository& ttRepo) {
 void runUS21(ITestRepository& testRepo,
              ILaboratoryRepository& labRepo,
              IClientRepository& clientRepo,
-             TestTypeRepository& ttRepo) {
+             ITestTypeRepository& ttRepo) {
     RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
 
     cout << "\n--- REGISTER A TEST FOR A CLIENT (US21) ---" << endl;
@@ -576,8 +583,8 @@ void runUS20(IClientRepository& clientRepo) {
 }
 
 int main() {
-    TestTypeRepository testTypeRepository;
-    ParameterRepository parameterRepository;
+    InMemoryTestTypeRepository testTypeRepository;
+    InMemoryParameterRepository parameterRepository;
     InMemoryEmployeeRepository employeeRepository;
     InMemoryLaboratoryRepository laboratoryRepository;
     InMemoryClientRepository clientRepository;
@@ -608,7 +615,7 @@ int main() {
         case 4: runUS13(employeeRepository); break;
         case 5: runUS21(testRepository, laboratoryRepository, clientRepository, testTypeRepository); break;
         case 6: runUS20(clientRepository); break;
-            case 7: runUS14(laboratoryRepository, testTypeRepository); break;
+        case 7: runUS14(laboratoryRepository, testTypeRepository); break;
 
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;
