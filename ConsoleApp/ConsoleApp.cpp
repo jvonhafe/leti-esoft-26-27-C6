@@ -4,7 +4,7 @@
 #include "../Core/headers/domain/TestTypeRepository.h"
 #include "../Core/headers/domain/ParameterRepository.h"
 #include "../Core/headers/domain/Parameter.h"
-#include "../Core/headers/domain/EmployeeRepository.h"
+#include "../Core/headers/domain/InMemoryEmployeeRepository.h"
 #include "../Core/headers/domain/Employee.h"
 #include "../Core/headers/domain/SpecialistDoctor.h"
 #include "../Core/headers/domain/InMemoryLaboratoryRepository.h"
@@ -20,7 +20,7 @@
 
 using namespace std;
 
-void runUS13(EmployeeRepository& empRepo) {
+void runUS13(IEmployeeRepository& empRepo) {
     EmployeeController controller(empRepo);
     string role;
 
@@ -60,7 +60,7 @@ void runUS13(EmployeeRepository& empRepo) {
     }
 }
 
-void runUS12(EmployeeRepository& empRepo) {
+void runUS12(IEmployeeRepository& empRepo) {
     EmployeeController controller(empRepo);
     string role, name, phone, email, doctorIndexNumber;
 
@@ -83,11 +83,12 @@ void runUS12(EmployeeRepository& empRepo) {
     }
 
     while (true) {
-        cout << "Enter Phone Number: ";
+        cout << "Enter Phone Number (9 or 11 digits): ";
         getline(cin, phone);
         try { Employee::validatePhoneNumber(phone); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
+
 
     while (true) {
         cout << "Enter E-mail Address: ";
@@ -577,7 +578,7 @@ void runUS20(IClientRepository& clientRepo) {
 int main() {
     TestTypeRepository testTypeRepository;
     ParameterRepository parameterRepository;
-    EmployeeRepository employeeRepository;
+    InMemoryEmployeeRepository employeeRepository;
     InMemoryLaboratoryRepository laboratoryRepository;
     InMemoryClientRepository clientRepository;
     InMemoryTestRepository testRepository;

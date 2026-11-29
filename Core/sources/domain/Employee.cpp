@@ -25,7 +25,7 @@ void Employee::validateStringNotEmpty(const std::string& str, const std::string&
 void Employee::validateRole(const std::string& role) {
     validateStringNotEmpty(role, "Role");
 
-    // Lista de cargos válidos na clínica
+    //cargos
     std::vector<std::string> validRoles = {
         "Receptionist",
         "Medical Lab Technician",
@@ -58,11 +58,11 @@ void Employee::validateName(const std::string& name) {
 
 void Employee::validatePhoneNumber(const std::string& phone) {
     validateStringNotEmpty(phone, "Phone Number");
-    if (phone.length() != 9) {
-        throw std::invalid_argument("Phone Number must have exactly 9 digits.");
+    if (phone.length() != 9 && phone.length() != 11) {
+        throw std::invalid_argument("Phone Number must have 9 or 11 digits.");
     }
     for (char c : phone) {
-        if (!std::isdigit(c)) {
+        if (!std::isdigit(static_cast<unsigned char>(c))) {
             throw std::invalid_argument("Phone Number must contain only digits.");
         }
     }

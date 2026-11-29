@@ -1,7 +1,8 @@
+#include "../../headers/domain/IEmployeeRepository.h"
 #include "../../headers/controllers/EmployeeController.h"
 #include <stdexcept>
 
-EmployeeController::EmployeeController(EmployeeRepository& repo)
+EmployeeController::EmployeeController(IEmployeeRepository& repo)
     : repository(repo), currentEmployee(nullptr), lastError("") {}
 
 EmployeeController::~EmployeeController() {
@@ -15,8 +16,7 @@ bool EmployeeController::createEmployee(const std::string& role, const std::stri
         int nextId = repository.generateNextId();
 
         if (role == "Specialist Doctor") {
-            currentEmployee = new SpecialistDoctor(nextId, role, name, phoneNumber, email, doctorIndexNumber);
-        } else {
+            currentEmployee = repository.createEmployee(role, name, phoneNumber, email, doctorIndexNumber);        } else {
             currentEmployee = new Employee(nextId, role, name, phoneNumber, email);
         }
         lastError = "";

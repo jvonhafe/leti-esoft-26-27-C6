@@ -8,7 +8,8 @@ add_library(Core
         headers/domain/Parameter.h
         headers/domain/ParameterRepository.h
         headers/domain/Employee.h
-        headers/domain/EmployeeRepository.h
+        headers/domain/IEmployeeRepository.h
+        headers/domain/InMemoryEmployeeRepository.h
         headers/domain/SpecialistDoctor.h
         headers/domain/ClinicalAnalysisLaboratory.h
         headers/domain/ILaboratoryRepository.h
@@ -37,7 +38,7 @@ add_library(Core
         sources/domain/Parameter.cpp
         sources/domain/ParameterRepository.cpp
         sources/domain/Employee.cpp
-        sources/domain/EmployeeRepository.cpp
+        sources/domain/InMemoryEmployeeRepository.cpp
         sources/domain/SpecialistDoctor.cpp
         sources/domain/ClinicalAnalysisLaboratory.cpp
         sources/domain/InMemoryLaboratoryRepository.cpp

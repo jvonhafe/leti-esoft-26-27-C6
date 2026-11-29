@@ -1,19 +1,19 @@
 #ifndef EMPLOYEECONTROLLER_H
 #define EMPLOYEECONTROLLER_H
 
-#include "../domain/EmployeeRepository.h"
+#include "../domain/IEmployeeRepository.h"
 #include "../domain/SpecialistDoctor.h"
 #include <string>
 #include <vector>
 
 class EmployeeController {
 private:
-    EmployeeRepository& repository;
+    IEmployeeRepository& repository;
     Employee* currentEmployee;
     std::string lastError;
 
 public:
-    explicit EmployeeController(EmployeeRepository& repo);
+    explicit EmployeeController(IEmployeeRepository& repo);
     ~EmployeeController();
 
     bool createEmployee(const std::string& role, const std::string& name,
