@@ -14,6 +14,7 @@
 #include "../Core/headers/controllers/ParameterController.h"
 #include "../Core/headers/controllers/EmployeeController.h"
 #include "../Core/headers/controllers/RegisterTestController.h"
+#include "../Core/headers/controllers/RegisterClientController.h"
 
 using namespace std;
 
@@ -383,6 +384,99 @@ void runUS21(ITestRepository& testRepo,
     }
 }
 
+void runUS20(IClientRepository& clientRepo) {
+    RegisterClientController controller(clientRepo);
+    string name, citizenCard, nhs, tin, birthDate, phone, email, sex;
+
+    cout << "\n--- REGISTER A CLIENT (US20) ---" << endl;
+    cin.ignore();
+
+    // Mandatory fields (AC20-2): the same validations of the domain are used to re-prompt immediately.
+    while (true) {
+        cout << "Enter Name (max. 35 characters): ";
+        getline(cin, name);
+        try { Client::validateName(name); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter Citizen Card Number (8 or 16 digits): ";
+        getline(cin, citizenCard);
+        try { Client::validateCitizenCardNumber(citizenCard); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter NHS Number (9 or 10 digits): ";
+        getline(cin, nhs);
+        try { Client::validateNhsNumber(nhs); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter Tax Identification Number - TIF (9 or 10 digits): ";
+        getline(cin, tin);
+        try { Client::validateTin(tin); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter Birth Date (YYYY-MM-DD or DD/MM/YYYY): ";
+        getline(cin, birthDate);
+        try { Client::validateBirthDate(birthDate); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter Phone Number (9 or 11 digits): ";
+        getline(cin, phone);
+        try { Client::validatePhoneNumber(phone); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+    while (true) {
+        cout << "Enter E-mail Address: ";
+        getline(cin, email);
+        try { Client::validateEmail(email); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    // Optional field (AC20-2): press Enter to skip.
+    while (true) {
+        cout << "Enter Sex (Male/Female/Other) or press Enter to skip: ";
+        getline(cin, sex);
+        try { Client::validateSex(sex); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    bool created = sex.empty()
+        ? controller.createClient(citizenCard, nhs, tin, birthDate, phone, email, name)
+        : controller.createClient(citizenCard, nhs, tin, birthDate, phone, email, name, sex);
+
+    if (!created) {
+        cout << "Error: " << controller.getLastError() << endl;
+        return;
+    }
+
+    const Client& client = controller.getCurrentClient().value();
+    cout << "\n--- CLIENT SUMMARY ---" << endl;
+    cout << "Name           : " << client.getName() << endl;
+    cout << "Citizen Card   : " << client.getCitizenCardNumber() << endl;
+    cout << "NHS Number     : " << client.getNhsNumber() << endl;
+    cout << "TIF            : " << client.getTin() << endl;
+    cout << "Birth Date     : " << client.getBirthDate() << endl;
+    cout << "Sex            : " << (client.getSex().empty() ? "(not provided)" : client.getSex()) << endl;
+    cout << "Phone Number   : " << client.getPhoneNumber() << endl;
+    cout << "E-mail         : " << client.getEmail() << endl;
+
+    cout << "\nConfirm save? (Y/N): ";
+    char confirm;
+    cin >> confirm;
+    if (toupper(confirm) == 'Y') {
+        if (controller.saveClient()) {
+            cout << "Success: Client saved in the system!" << endl;
+        } else {
+            cout << "Error: " << controller.getLastError() << endl;
+        }
+    } else {
+        cout << "Operation cancelled." << endl;
+    }
+}
+
 int main() {
     TestTypeRepository testTypeRepository;
     ParameterRepository parameterRepository;
@@ -403,6 +497,7 @@ int main() {
         cout << "3. Register an Employee (US12)" << endl;
         cout << "4. View Employees by Role (US13)" << endl;
         cout << "5. Register a Test for a Client (US21)" << endl;
+        cout << "6. Register a Client (US20)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -413,6 +508,7 @@ int main() {
         case 3: runUS12(employeeRepository); break;
         case 4: runUS13(employeeRepository); break;
         case 5: runUS21(testRepository, laboratoryRepository, clientRepository, testTypeRepository); break;
+        case 6: runUS20(clientRepository); break;
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;
         }

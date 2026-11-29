@@ -1,6 +1,7 @@
 #include "../../headers/domain/Client.h"
 #include <stdexcept>
 #include <cctype>
+#include <ctime>
 
 static bool isAllDigits(const std::string& s) {
     for (char c : s) {
@@ -27,9 +28,43 @@ void Client::validateTin(const std::string& tin) {
     }
 }
 
+// Parses YYYY-MM-DD or DD/MM/YYYY. Returns false if the text does not follow either format.
+static bool parseDate(const std::string& text, int& year, int& month, int& day) {
+    if (text.length() != 10) return false;
+    std::string y, m, d;
+    if (text[4] == '-' && text[7] == '-') {
+        y = text.substr(0, 4); m = text.substr(5, 2); d = text.substr(8, 2);
+    } else if (text[2] == '/' && text[5] == '/') {
+        d = text.substr(0, 2); m = text.substr(3, 2); y = text.substr(6, 4);
+    } else {
+        return false;
+    }
+    if (!isAllDigits(y) || !isAllDigits(m) || !isAllDigits(d)) return false;
+    year = std::stoi(y); month = std::stoi(m); day = std::stoi(d);
+    return true;
+}
+
+static bool isRealDate(int year, int month, int day) {
+    if (year < 1900 || month < 1 || month > 12 || day < 1) return false;
+    static const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    bool leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    int maxDay = days[month - 1] + ((month == 2 && leap) ? 1 : 0);
+    return day <= maxDay;
+}
+
 void Client::validateBirthDate(const std::string& birthDate) {
     if (birthDate.empty()) {
         throw std::invalid_argument("Birth date is mandatory.");
+    }
+    int year = 0, month = 0, day = 0;
+    if (!parseDate(birthDate, year, month, day) || !isRealDate(year, month, day)) {
+        throw std::invalid_argument("Birth date must be a real date in the format YYYY-MM-DD or DD/MM/YYYY.");
+    }
+    std::time_t now = std::time(nullptr);
+    std::tm* today = std::localtime(&now);
+    int todayKey = (today->tm_year + 1900) * 10000 + (today->tm_mon + 1) * 100 + today->tm_mday;
+    if (year * 10000 + month * 100 + day > todayKey) {
+        throw std::invalid_argument("Birth date cannot be in the future.");
     }
 }
 
@@ -46,14 +81,16 @@ void Client::validatePhoneNumber(const std::string& phone) {
 }
 
 void Client::validateEmail(const std::string& email) {
-    if (email.empty() || email.find('@') == std::string::npos || email.find('.') == std::string::npos) {
+    size_t at = email.find('@');
+    if (email.empty() || at == std::string::npos || at == 0 ||
+        email.find('.', at) == std::string::npos || email.find(' ') != std::string::npos) {
         throw std::invalid_argument("Invalid e-mail address.");
     }
 }
 
 void Client::validateName(const std::string& name) {
-    if (name.empty() || name.length() > 35) {
-        throw std::invalid_argument("Client name must be between 1 and 35 characters.");
+    if (name.find_first_not_of(" \t") == std::string::npos || name.length() > 35) {
+        throw std::invalid_argument("Client name is mandatory and must have at most 35 characters.");
     }
 }
 

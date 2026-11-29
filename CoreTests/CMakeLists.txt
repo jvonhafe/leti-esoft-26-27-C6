@@ -7,7 +7,8 @@ add_executable(CoreTests
         domain/TestTypeTests.cpp
         domain/ParameterTests.cpp
         domain/EmployeeTests.cpp
-        domain/TestTests.cpp)
+        domain/TestTests.cpp
+        domain/ClientTests.cpp)
 
 target_link_libraries(CoreTests Core)
 target_link_libraries(CoreTests gtest gtest_main)

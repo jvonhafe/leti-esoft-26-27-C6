@@ -1,0 +1,53 @@
+@startuml
+title US20 - Class Diagram
+hide circle
+skinparam classAttributeIconSize 0
+
+class ClientUI {
+}
+
+class RegisterClientController {
+    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    + saveClient()
+}
+
+class Store {
+    + static getInstance()
+    + getClientRepository()
+}
+
+interface IClientRepository {
+    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    + save(client)
+    + findByTin(tif)
+    + findByNhsNumber(nhsNumber)
+    + findByCitizenCardNumber(citizenCardNumber)
+    + getAll()
+}
+
+class InMemoryClientRepository {
+    - validateUniqueness(client)
+}
+
+class Client {
+    - citizenCardNumber
+    - nhsNumber
+    - tif
+    - birthDate
+    - sex
+    - phoneNumber
+    - email
+    - name
+    + Client(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    + Client(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+}
+
+ClientUI .down.> RegisterClientController
+RegisterClientController .down.> Store
+RegisterClientController .down.> IClientRepository
+Store "1" -> "1" IClientRepository : holds
+InMemoryClientRepository .up.|> IClientRepository
+IClientRepository "1" -> "*" Client : stores
+@enduml

@@ -1,0 +1,75 @@
+@startuml
+title US20 - Sequence Diagram
+
+autonumber
+actor "Laboratory Receptionist" as Rec
+participant ":ClientUI" as UI
+participant ":RegisterClientController" as CTRL
+participant ":Store" as Store
+participant "clientRepo\n:ClientRepository" as ClientRepo
+participant "client\n:Client" as ClientWithSex
+participant "client\n:Client" as ClientNoSex
+
+activate Rec
+Rec -> UI : asks to register a new client
+activate UI
+UI --> Rec : requests data (name, citizen card number, NHS number, TIF, birth date, phone number, e-mail address)
+deactivate UI
+
+Rec -> UI : types requested data
+activate UI
+
+alt receptionist provides the sex
+    UI --> Rec : requests sex (Male, Female, Other)
+    deactivate UI
+
+    Rec -> UI : selects sex
+    activate UI
+
+    UI -> CTRL : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    activate CTRL
+    CTRL -> Store : clientRepo = getClientRepository()
+    activate Store
+    Store --> CTRL : clientRepo
+    deactivate Store
+    CTRL -> ClientRepo : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    activate ClientRepo
+    ClientRepo -> ClientWithSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    ClientRepo --> CTRL : client
+    deactivate ClientRepo
+    CTRL --> UI : client
+    deactivate CTRL
+else sex is not provided
+    UI -> CTRL : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    activate CTRL
+    CTRL -> Store : clientRepo = getClientRepository()
+    activate Store
+    Store --> CTRL : clientRepo
+    deactivate Store
+    CTRL -> ClientRepo : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    activate ClientRepo
+    ClientRepo -> ClientNoSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    ClientRepo --> CTRL : client
+    deactivate ClientRepo
+    CTRL --> UI : client
+    deactivate CTRL
+end
+
+UI --> Rec : shows all data and requests confirmation
+deactivate UI
+
+Rec -> UI : confirms the data
+activate UI
+UI -> CTRL : saveClient()
+activate CTRL
+CTRL -> ClientRepo : save(client)
+activate ClientRepo
+ClientRepo -> ClientRepo : validateUniqueness(client)
+ClientRepo --> CTRL : ok
+deactivate ClientRepo
+CTRL --> UI : ok
+deactivate CTRL
+UI --> Rec : informs operation success
+deactivate UI
+deactivate Rec
+@enduml

@@ -5,14 +5,14 @@
 
 class Client {
 private:
-    std::string citizenCardNumber; // 16 dígitos, único (AC20-1)
-    std::string nhsNumber;         // 10 dígitos, único (AC20-1)
-    std::string tin;               // 10 dígitos, único (AC20-1)
-    std::string birthDate;         // Formato DD/MM/YYYY ou YYYY-MM-DD
-    std::string sex;               // Opcional (AC20-2)
-    std::string phoneNumber;       // 11 dígitos, obrigatório
-    std::string email;             // Obrigatório
-    std::string name;              // Obrigatório
+    std::string citizenCardNumber; // 8 or 16 digits, unique (AC20-1)
+    std::string nhsNumber;         // 9 or 10 digits, unique (AC20-1)
+    std::string tin;               // 9 or 10 digits, unique (AC20-1)
+    std::string birthDate;         // YYYY-MM-DD or DD/MM/YYYY, real date, not in the future
+    std::string sex;               // Optional (AC20-2): Male, Female or Other
+    std::string phoneNumber;       // 9 or 11 digits, mandatory
+    std::string email;             // Mandatory
+    std::string name;              // Mandatory, up to 35 characters
 
 public:
     static void validateCitizenCardNumber(const std::string& cc);

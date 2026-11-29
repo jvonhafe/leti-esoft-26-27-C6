@@ -1,0 +1,27 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class "Laboratory Receptionist" as Receptionist {
+}
+
+class Client {
+    name
+    citizenCardNumber
+    nhsNumber
+    birthDate
+    sex
+    tif
+    phoneNumber
+    emailAddress
+}
+
+note right of Client
+    Citizen Card Number, NHS Number and TIF
+    are each unique across all clients.
+    Sex is the only optional attribute.
+end note
+
+Receptionist "1" -- "*" Client : registers >
+@enduml

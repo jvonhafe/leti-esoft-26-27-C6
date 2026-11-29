@@ -24,6 +24,7 @@ add_library(Core
         headers/controllers/ParameterController.h
         headers/controllers/EmployeeController.h
         headers/controllers/RegisterTestController.h
+        headers/controllers/RegisterClientController.h
 
         # Sources - Shared
         sources/domain/shared/Result.cpp
@@ -47,4 +48,5 @@ add_library(Core
         sources/controllers/ParameterController.cpp
         sources/controllers/EmployeeController.cpp
         sources/controllers/RegisterTestController.cpp
+        sources/controllers/RegisterClientController.cpp
 )

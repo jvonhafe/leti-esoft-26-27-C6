@@ -1,0 +1,33 @@
+@startuml
+title US20 - System Sequence Diagram
+
+autonumber
+actor "Laboratory Receptionist" as Rec
+participant ":System" as System
+
+activate Rec
+Rec -> System : asks to register a new client
+activate System
+System --> Rec : requests data (name, citizen card number, NHS number, TIF, birth date, phone number, e-mail address)
+deactivate System
+
+Rec -> System : types requested data
+activate System
+
+opt receptionist wants to provide the sex
+    System --> Rec : requests sex (Male, Female, Other)
+    deactivate System
+
+    Rec -> System : selects sex
+    activate System
+end
+
+System --> Rec : shows all data and requests confirmation
+deactivate System
+
+Rec -> System : confirms the data
+activate System
+System --> Rec : informs operation success
+deactivate System
+deactivate Rec
+@enduml
