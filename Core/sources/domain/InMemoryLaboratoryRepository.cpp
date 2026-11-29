@@ -1,7 +1,21 @@
 #include "../../headers/domain/InMemoryLaboratoryRepository.h"
 
+ClinicalAnalysisLaboratory InMemoryLaboratoryRepository::createLaboratory(
+    const std::string& code,
+    const std::string& name,
+    const std::string& address,
+    const std::string& phoneNumber,
+    const std::string& tin,
+    const std::vector<TestType>& supportedTestTypes) const {
+    return ClinicalAnalysisLaboratory(code, name, address, phoneNumber, tin, supportedTestTypes);
+}
+
+bool InMemoryLaboratoryRepository::validateUniqueness(const ClinicalAnalysisLaboratory& lab) const {
+    return !existsByCode(lab.getCode());
+}
+
 bool InMemoryLaboratoryRepository::save(const ClinicalAnalysisLaboratory& lab) {
-    if (existsByCode(lab.getCode())) {
+    if (!validateUniqueness(lab)) {
         return false;
     }
     laboratories.push_back(lab);

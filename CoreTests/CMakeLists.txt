@@ -8,7 +8,9 @@ add_executable(CoreTests
         domain/ParameterTests.cpp
         domain/EmployeeTests.cpp
         domain/TestTests.cpp
-        domain/ClientTests.cpp)
+        domain/ClientTests.cpp
+        domain/ClinicalAnalysisLaboratoryTests.cpp
+)
 
 target_link_libraries(CoreTests Core)
 target_link_libraries(CoreTests gtest gtest_main)

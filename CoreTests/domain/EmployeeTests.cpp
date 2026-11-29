@@ -4,7 +4,7 @@
 
 TEST(EmployeeTest, ValidEmployeeCreation) {
     EXPECT_NO_THROW(Employee(1, "Nurse", "Joana Silva", "912345678", "joana@clinic.com"));
-    EXPECT_NO_THROW(SpecialistDoctor(2, "Specialist Doctor", "Dr. Rui", "912345679", "rui@clinic.com", "DOC12345"));
+    EXPECT_NO_THROW(SpecialistDoctor(2, "Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345"));
 }
 
 TEST(EmployeeTest, InvalidRoleThrowsException) {

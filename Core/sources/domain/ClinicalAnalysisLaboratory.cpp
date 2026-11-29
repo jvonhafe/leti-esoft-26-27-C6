@@ -14,13 +14,13 @@ void ClinicalAnalysisLaboratory::validateCode(const std::string& code) {
 }
 
 void ClinicalAnalysisLaboratory::validateName(const std::string& name) {
-    if (name.empty() || name.length() > 20) {
+    if (name.find_first_not_of(" \t") == std::string::npos || name.length() > 20) {
         throw std::invalid_argument("Laboratory name must be between 1 and 20 characters.");
     }
 }
 
 void ClinicalAnalysisLaboratory::validateAddress(const std::string& address) {
-    if (address.empty() || address.length() > 30) {
+    if (address.find_first_not_of(" \t") == std::string::npos || address.length() > 30) {
         throw std::invalid_argument("Laboratory address must be between 1 and 30 characters.");
     }
 }

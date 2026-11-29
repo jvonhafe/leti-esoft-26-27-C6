@@ -15,6 +15,8 @@
 #include "../Core/headers/controllers/EmployeeController.h"
 #include "../Core/headers/controllers/RegisterTestController.h"
 #include "../Core/headers/controllers/RegisterClientController.h"
+#include "../Core/headers/controllers/RegisterLaboratoryController.h"
+
 
 using namespace std;
 
@@ -258,6 +260,101 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     }
 }
 
+void runUS14(ILaboratoryRepository& labRepo, TestTypeRepository& ttRepo) {
+    RegisterLaboratoryController controller(labRepo, ttRepo);
+    string code, name, address, phoneNumber, tin;
+
+    cout << "\n--- REGISTER A CLINICAL ANALYSIS LABORATORY (US14) ---" << endl;
+
+    vector<TestType> allTestTypes = controller.getTestTypes();
+    if (allTestTypes.empty()) {
+        cout << "Warning: No test types registered in the system! Register a test type first (US10)." << endl;
+        return;
+    }
+
+    cin.ignore();
+
+    while (true) {
+        cout << "Enter Laboratory Code (5 alphanumeric chars): ";
+        getline(cin, code);
+        try { ClinicalAnalysisLaboratory::validateCode(code); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Laboratory Name (max. 20 chars): ";
+        getline(cin, name);
+        try { ClinicalAnalysisLaboratory::validateName(name); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Address (max. 30 chars): ";
+        getline(cin, address);
+        try { ClinicalAnalysisLaboratory::validateAddress(address); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Phone Number (9 or 11 digits): ";
+        getline(cin, phoneNumber);
+        try { ClinicalAnalysisLaboratory::validatePhoneNumber(phoneNumber); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter TIN (9 or 10 digits): ";
+        getline(cin, tin);
+        try { ClinicalAnalysisLaboratory::validateTin(tin); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    vector<TestType> selectedTestTypes;
+    cout << "\n--- Select Supported Test Types ---" << endl;
+    for (size_t i = 0; i < allTestTypes.size(); i++) {
+        cout << i + 1 << ". " << allTestTypes[i].getDescription()
+             << " (Code: " << allTestTypes[i].getInternalCode() << ")" << endl;
+    }
+
+    cout << "Enter test type number to add (0 to finish): ";
+    int choice;
+    while (cin >> choice && choice != 0) {
+        if (choice > 0 && static_cast<size_t>(choice) <= allTestTypes.size()) {
+            selectedTestTypes.push_back(allTestTypes[choice - 1]);
+            cout << "Test type added! Add another or 0 to finish: ";
+        } else {
+            cout << "Invalid choice! Add another or 0 to finish: ";
+        }
+    }
+
+    if (!controller.createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes)) {
+        cout << "Error: " << controller.getLastError() << endl;
+        return;
+    }
+
+    const ClinicalAnalysisLaboratory& lab = controller.getCurrentLaboratory().value();
+    cout << "\n--- LABORATORY SUMMARY ---" << endl;
+    cout << "Code                 : " << lab.getCode() << endl;
+    cout << "Name                 : " << lab.getName() << endl;
+    cout << "Address              : " << lab.getAddress() << endl;
+    cout << "Phone Number         : " << lab.getPhoneNumber() << endl;
+    cout << "TIN                  : " << lab.getTin() << endl;
+    cout << "Supported Test Types : " << lab.getSupportedTestTypes().size() << " selected" << endl;
+
+    cout << "\nConfirm save? (Y/N): ";
+    char confirm;
+    cin >> confirm;
+    if (toupper(confirm) == 'Y') {
+        if (controller.saveLaboratory()) {
+            cout << "Success: Clinical Analysis Laboratory saved in the system!" << endl;
+        } else {
+            cout << "Error: " << controller.getLastError() << endl;
+        }
+    } else {
+        cout << "Operation cancelled." << endl;
+    }
+}
+
 void runUS21(ITestRepository& testRepo,
              ILaboratoryRepository& labRepo,
              IClientRepository& clientRepo,
@@ -498,6 +595,7 @@ int main() {
         cout << "4. View Employees by Role (US13)" << endl;
         cout << "5. Register a Test for a Client (US21)" << endl;
         cout << "6. Register a Client (US20)" << endl;
+        cout << "7. Register a Clinical Analysis Laboratory (US14)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -509,6 +607,8 @@ int main() {
         case 4: runUS13(employeeRepository); break;
         case 5: runUS21(testRepository, laboratoryRepository, clientRepository, testTypeRepository); break;
         case 6: runUS20(clientRepository); break;
+            case 7: runUS14(laboratoryRepository, testTypeRepository); break;
+
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;
         }
