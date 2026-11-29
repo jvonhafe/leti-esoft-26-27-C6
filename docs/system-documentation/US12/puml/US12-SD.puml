@@ -6,7 +6,7 @@ actor "Administrator" as Admin
 participant ":EmployeeUI" as UI
 participant ":EmployeeController" as CTRL
 participant ":Store" as Store
-participant "empRepo\n:EmployeeRepository" as EmpRepo
+participant "empRepo\n:IEmployeeRepository" as EmpRepo
 participant "employee\n:Employee" as Emp
 participant "doctor\n:SpecialistDoctor" as Doc
 
@@ -24,13 +24,13 @@ alt role == "Specialist Doctor"
     deactivate UI
     Admin -> UI : types requested data (including doctor index number)
     activate UI
-    UI -> CTRL : createSpecialistDoctor(role, name, phone, email, docIndexNumber)
+    UI -> CTRL : createEmployee(role, name, phone, email, docIndexNumber)
     activate CTRL
     CTRL -> Store : empRepo = getEmployeeRepository()
     activate Store
     Store --> CTRL : empRepo
     deactivate Store
-    CTRL -> EmpRepo : createSpecialistDoctor(role, name, phone, email, docIndexNumber)
+    CTRL -> EmpRepo : createEmployee(role, name, phone, email, docIndexNumber)
     activate EmpRepo
     EmpRepo -> EmpRepo : nextId = generateNextId()
     EmpRepo -> Doc** : create(nextId, role, name, phone, email, docIndexNumber)

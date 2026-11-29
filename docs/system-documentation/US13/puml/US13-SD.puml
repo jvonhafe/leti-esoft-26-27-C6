@@ -1,3 +1,6 @@
+### `US13-SD.puml`
+
+```plantuml
 @startuml
 title US13 - Sequence Diagram
 
@@ -6,7 +9,7 @@ actor "Administrator" as Admin
 participant ":EmployeeUI" as UI
 participant ":EmployeeController" as CTRL
 participant ":Store" as Store
-participant "empRepo\n:EmployeeRepository" as EmpRepo
+participant "empRepo\n:IEmployeeRepository" as EmpRepo
 
 activate Admin
 Admin -> UI : asks to view employees by role

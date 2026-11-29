@@ -15,10 +15,19 @@ class Store {
     + getEmployeeRepository()
 }
 
-class EmployeeRepository {
+interface IEmployeeRepository {
     + generateNextId() : int
-    + createEmployee(role, name, phone, email, docIndexNumber)
-    + save(employee)
+    + createEmployee(role, name, phone, email, docIndexNumber) : Employee*
+    + save(employee) : bool
+    + validateRole(role) : bool
+}
+
+class InMemoryEmployeeRepository {
+    - employees : vector<Employee*>
+    + generateNextId() : int
+    + createEmployee(role, name, phone, email, docIndexNumber) : Employee*
+    + save(employee) : bool
+    + validateRole(role) : bool
 }
 
 class Employee {
@@ -37,9 +46,10 @@ class SpecialistDoctor {
 
 EmployeeUI .down.> EmployeeController
 EmployeeController .down.> Store
-EmployeeController .down.> EmployeeRepository
-Store "1" -> "1" EmployeeRepository : provides
-EmployeeRepository "1" -> "*" Employee : stores / creates
-EmployeeRepository .down.> SpecialistDoctor
+EmployeeController .down.> IEmployeeRepository
+Store "1" -> "1" IEmployeeRepository : provides
+IEmployeeRepository <|.. InMemoryEmployeeRepository
+InMemoryEmployeeRepository "1" -> "*" Employee : stores / creates
+InMemoryEmployeeRepository .down.> SpecialistDoctor
 Employee <|-- SpecialistDoctor
 @enduml

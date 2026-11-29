@@ -11,10 +11,16 @@ class EmployeeController {
 }
 
 class Store {
-    + getEmployeeRepository() : EmployeeRepository
+    + getEmployeeRepository() : IEmployeeRepository
 }
 
-class EmployeeRepository {
+interface IEmployeeRepository {
+    + validateRole(role: string) : bool
+    + getEmployeesByRole(role: string) : List<Employee>
+}
+
+class InMemoryEmployeeRepository {
+    - employees : vector<Employee*>
     + validateRole(role: string) : bool
     + getEmployeesByRole(role: string) : List<Employee>
 }
@@ -39,8 +45,9 @@ class SpecialistDoctor {
 
 EmployeeUI .down.> EmployeeController
 EmployeeController .down.> Store
-EmployeeController .down.> EmployeeRepository
-Store "1" -right-> "1" EmployeeRepository : provides >
-EmployeeRepository "1" -down-> "*" Employee : stores >
+EmployeeController .down.> IEmployeeRepository
+Store "1" -right-> "1" IEmployeeRepository : provides >
+IEmployeeRepository <|.. InMemoryEmployeeRepository
+InMemoryEmployeeRepository "1" -down-> "*" Employee : stores >
 Employee <|-- SpecialistDoctor
 @enduml
