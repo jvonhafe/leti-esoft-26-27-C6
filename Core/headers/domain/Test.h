@@ -21,6 +21,7 @@ private:
 public:
     static void validateNhsCode(const std::string& nhsCode);
     static void validateParameters(const std::vector<Parameter>& parameters);
+    static void validateParametersBelongToTestType(const std::vector<Parameter>& parameters, const TestType& testType);
 
     Test(const std::string& internalCode,
          const std::string& nhsCode,

@@ -1,0 +1,45 @@
+@startuml
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam nodesep 50
+skinparam ranksep 50
+
+class "Laboratory Receptionist" as Receptionist {
+}
+
+class Client {
+    citizenCardNumber
+}
+
+class Test {
+    internalCode
+    nhsCode
+}
+
+class "Clinical Analysis Laboratory" as Lab {
+    code
+}
+
+class "Type of Test" as TestType {
+    internalCode
+}
+
+class "Test Parameter" as TestParameter {
+}
+
+class Parameter {
+    code
+}
+
+Receptionist "1" -down- "*" Test : registers >
+Client "1" -down- "*" Test : requests >
+Test "*" -down- "1" Lab : performed at >
+Test "*" -down- "1" TestType : is of >
+Test "1" -down- "1..*" TestParameter : requests >
+TestParameter "*" -down- "1" Parameter : refers to >
+
+Receptionist -[hidden]right- Client
+Lab -[hidden]right- TestType
+TestType -[hidden]right- TestParameter
+@enduml

@@ -1,0 +1,86 @@
+@startuml
+title US21 - Class Diagram
+hide circle
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 45
+
+class TestUI {
+}
+
+class RegisterTestController {
+    + getLaboratories()
+    + getClientByCitizenCardNumber(citizenCardNumber)
+    + getTestTypes()
+    + createTest(nhsCode, client, lab, testType, params)
+    + saveTest()
+}
+
+class Store {
+    + static getInstance()
+    + getLaboratoryRepository()
+    + getClientRepository()
+    + getTestTypeRepository()
+    + getTestRepository()
+}
+
+interface ILaboratoryRepository {
+    + getAll()
+}
+
+interface IClientRepository {
+    + findByCitizenCardNumber(citizenCardNumber)
+}
+
+class TestTypeRepository {
+    + getTestTypes()
+}
+
+interface ITestRepository {
+    + createTest(nhsCode, client, lab, testType, params)
+    + save(test)
+}
+
+class InMemoryTestRepository {
+    - validateUniqueness(test)
+}
+
+class ClinicalAnalysisLaboratory {
+}
+
+class Client {
+}
+
+class TestType {
+}
+
+class Test {
+    - internalCode
+    - nhsCode
+    - registrationDate
+    - client
+    - laboratory
+    - testType
+    - parameters
+    + Test(internalCode, nhsCode, client, laboratory, testType, parameters, registrationDate)
+}
+
+TestUI .down.> RegisterTestController
+RegisterTestController .down.> Store
+
+Store "1" -down-> "1" ILaboratoryRepository
+Store "1" -down-> "1" IClientRepository
+Store "1" -down-> "1" TestTypeRepository
+Store "1" -down-> "1" ITestRepository
+
+ILaboratoryRepository -[hidden]right- IClientRepository
+IClientRepository -[hidden]right- TestTypeRepository
+TestTypeRepository -[hidden]right- ITestRepository
+
+ILaboratoryRepository "1" -down-> "*" ClinicalAnalysisLaboratory : stores
+IClientRepository "1" -down-> "*" Client : stores
+TestTypeRepository "1" -down-> "*" TestType : stores
+ITestRepository "1" -down-> "*" Test : stores
+
+ITestRepository <|.right. InMemoryTestRepository
+@enduml

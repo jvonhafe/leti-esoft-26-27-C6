@@ -1,0 +1,110 @@
+@startuml
+title US21 - Sequence Diagram
+
+autonumber
+actor "Laboratory Receptionist" as Rec
+participant ":TestUI" as UI
+participant ":RegisterTestController" as CTRL
+participant ":Store" as Store
+participant "labRepo\n:LaboratoryRepository" as LabRepo
+participant "clientRepo\n:ClientRepository" as ClientRepo
+participant "ttRepo\n:TestTypeRepository" as TTRepo
+participant "testRepo\n:TestRepository" as TestRepo
+participant "test\n:Test" as Test
+
+activate Rec
+Rec -> UI : asks to register a test for a client
+activate UI
+UI -> CTRL : getLaboratories()
+activate CTRL
+CTRL -> Store : labRepo = getLaboratoryRepository()
+activate Store
+Store --> CTRL : labRepo
+deactivate Store
+CTRL -> LabRepo : getAll()
+activate LabRepo
+LabRepo --> CTRL : laboratories
+deactivate LabRepo
+CTRL --> UI : laboratories
+deactivate CTRL
+UI --> Rec : shows the list of registered laboratories and requests the selection
+deactivate UI
+
+Rec -> UI : selects a laboratory
+activate UI
+UI --> Rec : requests the client's citizen card number
+deactivate UI
+
+Rec -> UI : types the citizen card number
+activate UI
+UI -> CTRL : getClientByCitizenCardNumber(citizenCardNumber)
+activate CTRL
+CTRL -> Store : clientRepo = getClientRepository()
+activate Store
+Store --> CTRL : clientRepo
+deactivate Store
+CTRL -> ClientRepo : findByCitizenCardNumber(citizenCardNumber)
+activate ClientRepo
+ClientRepo --> CTRL : client
+deactivate ClientRepo
+CTRL --> UI : client
+deactivate CTRL
+
+UI -> CTRL : getTestTypes()
+activate CTRL
+CTRL -> Store : ttRepo = getTestTypeRepository()
+activate Store
+Store --> CTRL : ttRepo
+deactivate Store
+CTRL -> TTRepo : getTestTypes()
+activate TTRepo
+TTRepo --> CTRL : testTypes
+deactivate TTRepo
+CTRL --> UI : testTypes
+deactivate CTRL
+UI --> Rec : shows the client and the list of test types, and requests the selection
+deactivate UI
+
+Rec -> UI : selects a test type
+activate UI
+UI --> Rec : shows the parameters of the test type and requests the selection
+deactivate UI
+
+Rec -> UI : selects the parameters to analyze
+activate UI
+UI --> Rec : requests the test NHS code
+deactivate UI
+
+Rec -> UI : types the test NHS code
+activate UI
+UI -> CTRL : createTest(nhsCode, client, laboratory, testType, parameters)
+activate CTRL
+CTRL -> Store : testRepo = getTestRepository()
+activate Store
+Store --> CTRL : testRepo
+deactivate Store
+CTRL -> TestRepo : createTest(nhsCode, client, laboratory, testType, parameters)
+activate TestRepo
+TestRepo -> Test** : create(internalCode, nhsCode, client, laboratory, testType, parameters, registrationDate)
+TestRepo --> CTRL : test
+deactivate TestRepo
+CTRL --> UI : test
+deactivate CTRL
+UI --> Rec : shows all data and requests confirmation
+deactivate UI
+
+Rec -> UI : confirms the data
+activate UI
+UI -> CTRL : saveTest()
+activate CTRL
+CTRL -> TestRepo : save(test)
+activate TestRepo
+TestRepo -> TestRepo : validateUniqueness(test)
+TestRepo --> CTRL : ok
+deactivate TestRepo
+CTRL --> UI : ok
+deactivate CTRL
+UI --> Rec : informs operation success
+deactivate UI
+deactivate Rec
+@enduml

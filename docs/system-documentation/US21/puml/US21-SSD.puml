@@ -1,0 +1,44 @@
+@startuml
+title US21 - System Sequence Diagram
+
+autonumber
+actor "Laboratory Receptionist" as Rec
+participant ":System" as System
+
+activate Rec
+Rec -> System : asks to register a test for a client
+activate System
+System --> Rec : shows the list of registered laboratories and requests the selection
+deactivate System
+
+Rec -> System : selects a laboratory
+activate System
+System --> Rec : requests the client's citizen card number
+deactivate System
+
+Rec -> System : types the citizen card number
+activate System
+System --> Rec : shows the client and the list of test types, and requests the selection
+deactivate System
+
+Rec -> System : selects a test type
+activate System
+System --> Rec : shows the parameters of the test type and requests the selection
+deactivate System
+
+Rec -> System : selects the parameters to analyze
+activate System
+System --> Rec : requests the test NHS code
+deactivate System
+
+Rec -> System : types the test NHS code
+activate System
+System --> Rec : shows all data and requests confirmation
+deactivate System
+
+Rec -> System : confirms the data
+activate System
+System --> Rec : informs operation success
+deactivate System
+deactivate Rec
+@enduml

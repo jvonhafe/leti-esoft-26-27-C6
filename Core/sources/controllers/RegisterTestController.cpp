@@ -1,6 +1,4 @@
 #include "../../headers/controllers/RegisterTestController.h"
-#include <ctime>
-#include <cstdio>
 
 RegisterTestController::RegisterTestController(ITestRepository& testRepo,
                                                ILaboratoryRepository& labRepo,
@@ -10,11 +8,9 @@ RegisterTestController::RegisterTestController(ITestRepository& testRepo,
       labRepo(labRepo),
       clientRepo(clientRepo),
       testTypeRepo(testTypeRepo),
-      currentTest(nullptr) {}
+      currentTest(std::nullopt) {}
 
-RegisterTestController::~RegisterTestController() {
-    delete currentTest;
-}
+RegisterTestController::~RegisterTestController() = default;
 
 std::vector<ClinicalAnalysisLaboratory> RegisterTestController::getLaboratories() const {
     return labRepo.getAll();
@@ -22,6 +18,10 @@ std::vector<ClinicalAnalysisLaboratory> RegisterTestController::getLaboratories(
 
 std::optional<Client> RegisterTestController::getClientByTin(const std::string& tin) const {
     return clientRepo.findByTin(tin);
+}
+
+std::optional<Client> RegisterTestController::getClientByCitizenCardNumber(const std::string& citizenCardNumber) const {
+    return clientRepo.findByCitizenCardNumber(citizenCardNumber);
 }
 
 std::vector<TestType> RegisterTestController::getTestTypes() const {
@@ -34,30 +34,35 @@ bool RegisterTestController::createTest(const std::string& nhsCode,
                                         const TestType& testType,
                                         const std::vector<Parameter>& selectedParameters) {
     lastError.clear();
+    currentTest.reset();
+
+    // AC21-2: the laboratory must be one of the registered laboratories.
+    if (!labRepo.existsByCode(laboratory.getCode())) {
+        lastError = "The selected laboratory is not registered.";
+        return false;
+    }
+    // The test is registered for a registered client (US21).
+    if (!clientRepo.existsByCitizenCardNumber(client.getCitizenCardNumber())) {
+        lastError = "The client is not registered.";
+        return false;
+    }
     if (testRepo.existsByNhsCode(nhsCode)) {
         lastError = "A test with this NHS code already exists.";
         return false;
     }
 
     try {
-        std::string internalCode = testRepo.generateNextCode();
-
-        std::time_t now = std::time(nullptr);
-        char dateBuf[20];
-        std::strftime(dateBuf, sizeof(dateBuf), "%Y-%m-%d %H:%M", std::localtime(&now));
-
-        delete currentTest;
-        currentTest = new Test(internalCode, nhsCode, client, laboratory, testType, selectedParameters, dateBuf);
+        // The Test is created by the repository (Creator), not by the controller.
+        currentTest = testRepo.createTest(nhsCode, client, laboratory, testType, selectedParameters);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
-        currentTest = nullptr;
         return false;
     }
 }
 
 bool RegisterTestController::saveTest() {
-    if (currentTest == nullptr) {
+    if (!currentTest.has_value()) {
         lastError = "No test created to save.";
         return false;
     }
@@ -73,5 +78,5 @@ std::string RegisterTestController::getLastError() const {
 }
 
 const Test* RegisterTestController::getCurrentTest() const {
-    return currentTest;
+    return currentTest.has_value() ? &*currentTest : nullptr;
 }

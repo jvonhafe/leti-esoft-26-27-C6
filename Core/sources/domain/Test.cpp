@@ -19,6 +19,18 @@ void Test::validateParameters(const std::vector<Parameter>& parameters) {
     }
 }
 
+void Test::validateParametersBelongToTestType(const std::vector<Parameter>& parameters, const TestType& testType) {
+    for (const auto& selected : parameters) {
+        bool found = false;
+        for (const auto& allowed : testType.getParameters()) {
+            if (allowed.getCode() == selected.getCode()) { found = true; break; }
+        }
+        if (!found) {
+            throw std::invalid_argument("Parameter " + selected.getCode() + " does not belong to the selected test type.");
+        }
+    }
+}
+
 Test::Test(const std::string& internalCode,
            const std::string& nhsCode,
            const Client& client,
@@ -38,6 +50,7 @@ Test::Test(const std::string& internalCode,
     }
     validateNhsCode(nhsCode);
     validateParameters(parameters);
+    validateParametersBelongToTestType(parameters, testType);
 }
 
 std::string Test::getInternalCode() const { return internalCode; }

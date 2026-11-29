@@ -111,3 +111,51 @@ TEST_F(TestUS21Fixture, AssociatesSelectedLaboratoryWhenMultipleExist) {
     EXPECT_EQ(allTests[0].getLaboratory().getCode(), "LAB02");
     EXPECT_EQ(allTests[0].getLaboratory().getName(), "Gaia South Lab");
 }
+
+// 9. O cliente é encontrado pelo Citizen Card Number (o rececionista pede o cartão de cidadão)
+TEST_F(TestUS21Fixture, ClientIsFoundByCitizenCardNumber) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+
+    auto found = controller.getClientByCitizenCardNumber("12345678");
+    ASSERT_TRUE(found.has_value());
+    EXPECT_EQ(found->getName(), "Joao Silva");
+    EXPECT_FALSE(controller.getClientByCitizenCardNumber("00000000").has_value());
+}
+
+// 10. AC21-2: só se pode escolher um laboratório registado
+TEST_F(TestUS21Fixture, UnregisteredLaboratoryIsRejected) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    ClinicalAnalysisLaboratory unknownLab{"LAB99", "Unknown Lab", "Rua Nenhuma 1", "221111111", "501111111"};
+
+    EXPECT_FALSE(controller.createTest("NHS123456789", sampleClient, unknownLab, sampleTestType, {sampleParam}));
+    EXPECT_FALSE(controller.getLastError().empty());
+    EXPECT_EQ(controller.getCurrentTest(), nullptr);
+}
+
+// 11. O teste só pode ser registado para um cliente registado
+TEST_F(TestUS21Fixture, UnregisteredClientIsRejected) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    Client unknown{"87654321", "123456789", "123456789", "1980-01-01", "923456789", "x@y.com", "Maria"};
+
+    EXPECT_FALSE(controller.createTest("NHS123456789", unknown, sampleLab, sampleTestType, {sampleParam}));
+    EXPECT_FALSE(controller.getLastError().empty());
+}
+
+// 12. Os parâmetros escolhidos têm de pertencer ao tipo de teste
+TEST_F(TestUS21Fixture, ParameterOutsideTestTypeThrowsException) {
+    Parameter other{"WB001", "White Blood Cells", "WBC count", "10^9/L", true, 4.0, 11.0};
+    EXPECT_THROW(
+        ::Test("000000000001", "NHS123456789", sampleClient, sampleLab, sampleTestType, {other}, "2026-11-29 17:00"),
+        std::invalid_argument
+    );
+}
+
+// 13. O repositório cria o teste (Creator) mas só o guarda em save()
+TEST_F(TestUS21Fixture, RepositoryCreatesTestWithoutStoringIt) {
+    ::Test t = testRepo.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
+    EXPECT_EQ(t.getInternalCode(), "000000000001");
+    EXPECT_FALSE(t.getRegistrationDate().empty());
+    EXPECT_TRUE(testRepo.getAll().empty());
+    EXPECT_TRUE(testRepo.save(t));
+    EXPECT_EQ(testRepo.generateNextCode(), "000000000002");
+}

@@ -17,7 +17,7 @@ private:
     IClientRepository& clientRepo;
     TestTypeRepository& testTypeRepo;
 
-    Test* currentTest;
+    std::optional<Test> currentTest;
     std::string lastError;
 
 public:
@@ -29,6 +29,7 @@ public:
 
     std::vector<ClinicalAnalysisLaboratory> getLaboratories() const;
     std::optional<Client> getClientByTin(const std::string& tin) const;
+    std::optional<Client> getClientByCitizenCardNumber(const std::string& citizenCardNumber) const;
     std::vector<TestType> getTestTypes() const;
 
     bool createTest(const std::string& nhsCode,
