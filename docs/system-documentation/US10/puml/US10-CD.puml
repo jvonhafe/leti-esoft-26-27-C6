@@ -1,4 +1,6 @@
 @startuml
+skinparam monochrome true
+title US10 - Class Diagram
 hide circle
 skinparam classAttributeIconSize 0
 
@@ -6,31 +8,40 @@ class TestTypeUI {
 }
 
 class TestTypeController {
-    + getParameters()
-    + createTestType(internalCode, nhsCode, description, selectedParameters)
-    + saveTestType()
+    + getParameters() : List<Parameter>
+    + createTestType(internalCode, nhsCode, description, selectedParameters) : TestType
+    + saveTestType() : bool
 }
 
 class Store {
-    + static getInstance()
-    + getParameterRepository()
-    + getTestTypeRepository()
+    + getParameterRepository() : ParameterRepository
+    + getTestTypeRepository() : TestTypeRepository
 }
 
 class ParameterRepository {
-    + getParameters()
+    + getParameters() : List<Parameter>
 }
 
 class TestTypeRepository {
-    + save(testType)
+    + createTestType(internalCode, nhsCode, description, selectedParameters) : TestType
+    + save(testType) : bool
+    + validateUniqueness(testType) : bool
 }
 
 class TestType {
-    - internalCode
-    - nhsCode
-    - description
-    - selectedParameters
+    - internalCode : string
+    - nhsCode : string
+    - description : string
     + TestType(internalCode, nhsCode, description, selectedParameters)
+}
+
+class Parameter {
+    - code : string
+    - name : string
+    - description : string
+    - metric : string
+    - minimumReferenceValue : double
+    - maximumReferenceValue : double
 }
 
 TestTypeUI .down.> TestTypeController
@@ -38,5 +49,9 @@ TestTypeController .down.> Store
 TestTypeController .down.> ParameterRepository
 TestTypeController .down.> TestTypeRepository
 TestTypeController .down.> TestType
-TestTypeRepository "1" -> "*" TestType : stores
+Store "1" -down-> "1" ParameterRepository : provides >
+Store "1" -down-> "1" TestTypeRepository : provides >
+ParameterRepository "1" -down-> "*" Parameter : stores >
+TestTypeRepository "1" -down-> "*" TestType : stores / creates >
+TestType "1" -right-> "1..*" Parameter : measures >
 @enduml

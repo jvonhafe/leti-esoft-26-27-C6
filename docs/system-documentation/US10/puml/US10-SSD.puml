@@ -1,7 +1,8 @@
 @startuml
 title US10 - System Sequence Diagram
-
 autonumber
+skinparam monochrome true
+
 actor "Administrator" as Admin
 participant ":System" as System
 
