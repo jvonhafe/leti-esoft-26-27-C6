@@ -1,0 +1,42 @@
+#ifndef TEST_H
+#define TEST_H
+
+#include <string>
+#include <vector>
+#include "Client.h"
+#include "ClinicalAnalysisLaboratory.h"
+#include "TestType.h"
+#include "Parameter.h"
+
+class Test {
+private:
+    std::string internalCode;
+    std::string nhsCode;
+    Client client;
+    ClinicalAnalysisLaboratory laboratory;
+    TestType testType;
+    std::vector<Parameter> parameters;
+    std::string registrationDate;
+
+public:
+    static void validateNhsCode(const std::string& nhsCode);
+    static void validateParameters(const std::vector<Parameter>& parameters);
+
+    Test(const std::string& internalCode,
+         const std::string& nhsCode,
+         const Client& client,
+         const ClinicalAnalysisLaboratory& laboratory,
+         const TestType& testType,
+         const std::vector<Parameter>& parameters,
+         const std::string& registrationDate);
+
+    std::string getInternalCode() const;
+    std::string getNhsCode() const;
+    Client getClient() const;
+    ClinicalAnalysisLaboratory getLaboratory() const;
+    TestType getTestType() const;
+    std::vector<Parameter> getParameters() const;
+    std::string getRegistrationDate() const;
+};
+
+#endif // TEST_H

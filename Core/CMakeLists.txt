@@ -10,10 +10,20 @@ add_library(Core
         headers/domain/Employee.h
         headers/domain/EmployeeRepository.h
         headers/domain/SpecialistDoctor.h
+        headers/domain/ClinicalAnalysisLaboratory.h
+        headers/domain/ILaboratoryRepository.h
+        headers/domain/InMemoryLaboratoryRepository.h
+        headers/domain/Client.h
+        headers/domain/IClientRepository.h
+        headers/domain/InMemoryClientRepository.h
+        headers/domain/Test.h
+        headers/domain/ITestRepository.h
+        headers/domain/InMemoryTestRepository.h
         # Headers - Controllers
         headers/controllers/TestTypeController.h
         headers/controllers/ParameterController.h
         headers/controllers/EmployeeController.h
+        headers/controllers/RegisterTestController.h
 
         # Sources - Shared
         sources/domain/shared/Result.cpp
@@ -26,8 +36,15 @@ add_library(Core
         sources/domain/Employee.cpp
         sources/domain/EmployeeRepository.cpp
         sources/domain/SpecialistDoctor.cpp
+        sources/domain/ClinicalAnalysisLaboratory.cpp
+        sources/domain/InMemoryLaboratoryRepository.cpp
+        sources/domain/Client.cpp
+        sources/domain/InMemoryClientRepository.cpp
+        sources/domain/Test.cpp
+        sources/domain/InMemoryTestRepository.cpp
         # Sources - Controllers
         sources/controllers/TestTypeController.cpp
         sources/controllers/ParameterController.cpp
         sources/controllers/EmployeeController.cpp
+        sources/controllers/RegisterTestController.cpp
 )

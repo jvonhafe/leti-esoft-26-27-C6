@@ -1,14 +1,19 @@
 #include <iostream>
 #include <string>
+#include <vector>
 #include "../Core/headers/domain/TestTypeRepository.h"
 #include "../Core/headers/domain/ParameterRepository.h"
 #include "../Core/headers/domain/Parameter.h"
 #include "../Core/headers/domain/EmployeeRepository.h"
 #include "../Core/headers/domain/Employee.h"
 #include "../Core/headers/domain/SpecialistDoctor.h"
+#include "../Core/headers/domain/InMemoryLaboratoryRepository.h"
+#include "../Core/headers/domain/InMemoryClientRepository.h"
+#include "../Core/headers/domain/InMemoryTestRepository.h"
 #include "../Core/headers/controllers/TestTypeController.h"
 #include "../Core/headers/controllers/ParameterController.h"
 #include "../Core/headers/controllers/EmployeeController.h"
+#include "../Core/headers/controllers/RegisterTestController.h"
 
 using namespace std;
 
@@ -221,7 +226,7 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     cout << "Enter parameter number to add (0 to stop): ";
     int choice;
     while (cin >> choice && choice != 0) {
-        if (choice > 0 && choice <= allParams.size()) {
+        if (choice > 0 && static_cast<size_t>(choice) <= allParams.size()) {
             selectedParams.push_back(allParams[choice - 1]);
             cout << "Parameter added! Add another or 0 to finish: ";
         } else {
@@ -230,8 +235,8 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     }
 
     if (selectedParams.empty()) {
-         cout << "Error: You must select at least one parameter." << endl;
-         return;
+        cout << "Error: You must select at least one parameter." << endl;
+        return;
     }
 
     if (controller.createTestType(internalCode, nhsCode, description, selectedParams)) {
@@ -252,18 +257,152 @@ void runUS10(TestTypeRepository& ttRepo, ParameterRepository& paramRepo) {
     }
 }
 
+void runUS21(ITestRepository& testRepo,
+             ILaboratoryRepository& labRepo,
+             IClientRepository& clientRepo,
+             TestTypeRepository& ttRepo) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+
+    cout << "\n--- REGISTER A TEST FOR A CLIENT (US21) ---" << endl;
+
+    // 1. Selecionar Laboratório (AC21-1 e AC21-2)
+    vector<ClinicalAnalysisLaboratory> labs = controller.getLaboratories();
+    if (labs.empty()) {
+        cout << "Warning: No laboratories registered in the system! Register a laboratory first (US14)." << endl;
+        return;
+    }
+
+    cout << "\n--- Select Laboratory ---" << endl;
+    for (size_t i = 0; i < labs.size(); i++) {
+        cout << i + 1 << ". [" << labs[i].getCode() << "] " << labs[i].getName()
+             << " (" << labs[i].getAddress() << ")" << endl;
+    }
+
+    int labChoice;
+    cout << "Select laboratory number: ";
+    cin >> labChoice;
+    if (labChoice < 1 || static_cast<size_t>(labChoice) > labs.size()) {
+        cout << "Error: Invalid laboratory selection." << endl;
+        return;
+    }
+    ClinicalAnalysisLaboratory selectedLab = labs[labChoice - 1];
+
+    // 2. Identificar Cliente registado (por NIF / TIN)
+    string clientTin;
+    cout << "\nEnter Client TIN (NIF) [Seeded demo TIN: 234567890]: ";
+    cin >> clientTin;
+
+    auto clientOpt = controller.getClientByTin(clientTin);
+    if (!clientOpt.has_value()) {
+        cout << "Error: Client with TIN '" << clientTin << "' not found! Register the client first (US20)." << endl;
+        return;
+    }
+    Client selectedClient = clientOpt.value();
+    cout << "Client found: " << selectedClient.getName()
+         << " (NHS: " << selectedClient.getNhsNumber() << ")" << endl;
+
+    // 3. Selecionar Tipo de Teste
+    vector<TestType> testTypes = controller.getTestTypes();
+    if (testTypes.empty()) {
+        cout << "Warning: No test types registered in the system! Register a test type first (US10)." << endl;
+        return;
+    }
+
+    cout << "\n--- Select Test Type ---" << endl;
+    for (size_t i = 0; i < testTypes.size(); i++) {
+        cout << i + 1 << ". " << testTypes[i].getDescription()
+             << " (Code: " << testTypes[i].getInternalCode() << ")" << endl;
+    }
+
+    int ttChoice;
+    cout << "Select test type number: ";
+    cin >> ttChoice;
+    if (ttChoice < 1 || static_cast<size_t>(ttChoice) > testTypes.size()) {
+        cout << "Error: Invalid test type selection." << endl;
+        return;
+    }
+    TestType selectedTestType = testTypes[ttChoice - 1];
+
+    // 4. Selecionar Parâmetros do Tipo de Teste
+    vector<Parameter> availableParams = selectedTestType.getParameters();
+    vector<Parameter> selectedParams;
+
+    cout << "\n--- Select Parameters to Analyze ---" << endl;
+    for (size_t i = 0; i < availableParams.size(); i++) {
+        cout << i + 1 << ". " << availableParams[i].getName()
+             << " (" << availableParams[i].getCode() << ")" << endl;
+    }
+
+    cout << "Enter parameter number to add (0 to finish): ";
+    int pChoice;
+    while (cin >> pChoice && pChoice != 0) {
+        if (pChoice > 0 && static_cast<size_t>(pChoice) <= availableParams.size()) {
+            selectedParams.push_back(availableParams[pChoice - 1]);
+            cout << "Parameter added! Add another or 0 to finish: ";
+        } else {
+            cout << "Invalid choice! Add another or 0 to finish: ";
+        }
+    }
+
+    if (selectedParams.empty()) {
+        cout << "Error: At least one parameter must be selected." << endl;
+        return;
+    }
+
+    // 5. Introduzir Código NHS do Teste
+    string nhsCode;
+    cout << "\nEnter Test NHS Code (12 alphanumeric characters): ";
+    cin >> nhsCode;
+
+    // 6. Criar e confirmar registo
+    if (controller.createTest(nhsCode, selectedClient, selectedLab, selectedTestType, selectedParams)) {
+        const Test* created = controller.getCurrentTest();
+        cout << "\n--- TEST SUMMARY ---" << endl;
+        cout << "Internal Code : " << created->getInternalCode() << endl;
+        cout << "NHS Code      : " << created->getNhsCode() << endl;
+        cout << "Laboratory    : " << created->getLaboratory().getName() << " [" << created->getLaboratory().getCode() << "]" << endl;
+        cout << "Client        : " << created->getClient().getName() << " (TIN: " << created->getClient().getTin() << ")" << endl;
+        cout << "Test Type     : " << created->getTestType().getDescription() << endl;
+        cout << "Parameters    : " << created->getParameters().size() << " selected" << endl;
+        cout << "Date          : " << created->getRegistrationDate() << endl;
+
+        cout << "\nConfirm save? (Y/N): ";
+        char confirm;
+        cin >> confirm;
+        if (toupper(confirm) == 'Y') {
+            if (controller.saveTest()) {
+                cout << "Success: Test registered in the system!" << endl;
+            } else {
+                cout << "Error: " << controller.getLastError() << endl;
+            }
+        } else {
+            cout << "Operation cancelled." << endl;
+        }
+    } else {
+        cout << "Error: " << controller.getLastError() << endl;
+    }
+}
+
 int main() {
     TestTypeRepository testTypeRepository;
     ParameterRepository parameterRepository;
     EmployeeRepository employeeRepository;
+    InMemoryLaboratoryRepository laboratoryRepository;
+    InMemoryClientRepository clientRepository;
+    InMemoryTestRepository testRepository;
+
+    // Dados base pré-carregados para demonstração imediata da US21
+    laboratoryRepository.save(ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"));
+    clientRepository.save(Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
 
     int option;
     do {
-        cout << "\n=== MAIN MENU ===" << endl;
+        cout << "\n=== Console UKLabsMS APP ===" << endl;
         cout << "1. Register a Parameter (US11)" << endl;
         cout << "2. Register a Test Type (US10)" << endl;
         cout << "3. Register an Employee (US12)" << endl;
         cout << "4. View Employees by Role (US13)" << endl;
+        cout << "5. Register a Test for a Client (US21)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -273,6 +412,7 @@ int main() {
         case 2: runUS10(testTypeRepository, parameterRepository); break;
         case 3: runUS12(employeeRepository); break;
         case 4: runUS13(employeeRepository); break;
+        case 5: runUS21(testRepository, laboratoryRepository, clientRepository, testTypeRepository); break;
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;
         }

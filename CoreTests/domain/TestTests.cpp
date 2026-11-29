@@ -1,0 +1,113 @@
+#include <gtest/gtest.h>
+#include "../../Core/headers/domain/Test.h"
+#include "../../Core/headers/domain/InMemoryTestRepository.h"
+#include "../../Core/headers/domain/InMemoryLaboratoryRepository.h"
+#include "../../Core/headers/domain/InMemoryClientRepository.h"
+#include "../../Core/headers/domain/TestTypeRepository.h"
+#include "../../Core/headers/controllers/RegisterTestController.h"
+
+class TestUS21Fixture : public ::testing::Test {
+protected:
+    InMemoryTestRepository testRepo;
+    InMemoryLaboratoryRepository labRepo;
+    InMemoryClientRepository clientRepo;
+    TestTypeRepository ttRepo;
+
+    ClinicalAnalysisLaboratory sampleLab{"LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"};
+    Client sampleClient{"12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"};
+    Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin level", "g/dL", true, 13.0, 17.0};
+    TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
+
+    void SetUp() override {
+        labRepo.save(sampleLab);
+        clientRepo.save(sampleClient);
+        ttRepo.save(sampleTestType);
+    }
+};
+
+// 1. Testar criação e gravação com sucesso (AC21-1 e AC21-2)
+TEST_F(TestUS21Fixture, CreateAndSaveValidTestSucceeds) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+
+    bool created = controller.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
+    ASSERT_TRUE(created);
+    EXPECT_TRUE(controller.saveTest());
+
+    auto allTests = testRepo.getAll();
+    ASSERT_EQ(allTests.size(), 1);
+    EXPECT_EQ(allTests[0].getInternalCode(), "000000000001");
+    EXPECT_EQ(allTests[0].getNhsCode(), "NHS123456789");
+    EXPECT_EQ(allTests[0].getLaboratory().getCode(), "LAB01");
+    EXPECT_EQ(allTests[0].getClient().getTin(), "234567890");
+    EXPECT_EQ(allTests[0].getParameters().size(), 1);
+}
+
+// 2. Testar rejeição de código NHS com tamanho inválido (< 12 ou > 12)
+TEST_F(TestUS21Fixture, InvalidNhsCodeLengthThrowsException) {
+    EXPECT_THROW(
+        ::Test("000000000001", "SHORT123", sampleClient, sampleLab, sampleTestType, {sampleParam}, "2026-11-29 17:00"),
+        std::invalid_argument
+    );
+}
+
+// 3. Testar rejeição de código NHS não alfanumérico
+TEST_F(TestUS21Fixture, NonAlphanumericNhsCodeThrowsException) {
+    EXPECT_THROW(
+        ::Test("000000000001", "NHS-12345678", sampleClient, sampleLab, sampleTestType, {sampleParam}, "2026-11-29 17:00"),
+        std::invalid_argument
+    );
+}
+
+// 4. Testar rejeição quando não há parâmetros selecionados
+TEST_F(TestUS21Fixture, EmptyParametersThrowsException) {
+    EXPECT_THROW(
+        ::Test("000000000001", "NHS123456789", sampleClient, sampleLab, sampleTestType, {}, "2026-11-29 17:00"),
+        std::invalid_argument
+    );
+}
+
+// 5. Testar rejeição de código NHS duplicado no repositório
+TEST_F(TestUS21Fixture, DuplicateNhsCodeFails) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+
+    ASSERT_TRUE(controller.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam}));
+    ASSERT_TRUE(controller.saveTest());
+
+    bool secondCreated = controller.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
+    EXPECT_FALSE(secondCreated);
+}
+
+// 6. Testar rejeição de código NHS com mais de 12 caracteres
+TEST_F(TestUS21Fixture, NhsCodeTooLongThrowsException) {
+    EXPECT_THROW(
+        ::Test("000000000001", "NHS123456789012", sampleClient, sampleLab, sampleTestType, {sampleParam}, "2026-11-29 17:00"),
+        std::invalid_argument
+    );
+}
+
+// 7. Testar chamar saveTest() sem ter chamado createTest() primeiro
+TEST_F(TestUS21Fixture, SaveTestWithoutCreatingFirstReturnsFalse) {
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+
+    EXPECT_FALSE(controller.saveTest());
+    EXPECT_TRUE(testRepo.getAll().empty());
+}
+
+// 8. Testar associação ao laboratório exato escolhido (AC21-1 e AC21-2)
+TEST_F(TestUS21Fixture, AssociatesSelectedLaboratoryWhenMultipleExist) {
+    ClinicalAnalysisLaboratory secondLab{"LAB02", "Gaia South Lab", "Av. da Republica 50", "229876543", "509876543"};
+    labRepo.save(secondLab);
+
+    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    auto labs = controller.getLaboratories();
+    ASSERT_EQ(labs.size(), 2);
+
+    // Seleciona explicitamente o segundo laboratório (LAB02) e não o primeiro (LAB01)
+    ASSERT_TRUE(controller.createTest("NHS987654321", sampleClient, labs[1], sampleTestType, {sampleParam}));
+    ASSERT_TRUE(controller.saveTest());
+
+    auto allTests = testRepo.getAll();
+    ASSERT_EQ(allTests.size(), 1);
+    EXPECT_EQ(allTests[0].getLaboratory().getCode(), "LAB02");
+    EXPECT_EQ(allTests[0].getLaboratory().getName(), "Gaia South Lab");
+}
