@@ -83,7 +83,7 @@ void runUS12(IEmployeeRepository& empRepo) {
     }
 
     while (true) {
-        cout << "Enter Phone Number: ";
+        cout << "Enter Phone Number (9 or 11 digits): ";
         getline(cin, phone);
         try { Employee::validatePhoneNumber(phone); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }

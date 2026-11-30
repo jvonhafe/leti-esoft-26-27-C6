@@ -24,6 +24,8 @@ public:
 
     bool save(const std::shared_ptr<Employee>& employee) override;
 
+    bool validateRole(const std::string& role) const override;
+
     std::vector<std::shared_ptr<Employee>> getEmployees() const override;
     std::vector<std::shared_ptr<Employee>> getEmployeesByRole(const std::string& role) const override;
 };

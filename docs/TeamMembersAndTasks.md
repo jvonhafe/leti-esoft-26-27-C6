@@ -2,7 +2,7 @@
 
 # 1. Team Members
 
-The team consists of the students listed in the table below. 
+The team consists of the students listed in the table below.
 
 | Student Number	 | Name            |
 |-----------------|-----------------|
@@ -32,10 +32,14 @@ Finally, keep in mind that each User Story is not isolated — it must be integr
 | [Use Case Diagram (UCD)](system-documentation/global-artifacts/use-case-diagram.md)                |   all    |   all    |   all    |   all    |
 | [Supplementary Specification](system-documentation/global-artifacts/suplementary-specification.md) |   all    |   all    |   all    |   all    |
 | [Domain Model](system-documentation/global-artifacts/analysis.md)                                  |   all    |   all    |   all    |   all    |
-| [US01](system-documentation/US01) (SDP Activities)                                                 |          | 1XXXXXX  |          |          |
-| [US02](system-documentation/US02) (SDP Activities)                                                 |          | 1XXXXXX  |          |          |
-| [US03](system-documentation/US03) (SDP Activities)                                                 |          | 1XXXXXX  |          |          |
-| ...                                                                                                |   ...    |   ...    |   ...    |   ...    |
-| ...                                                                                                |   ...    |   ...    |   ...    |   ...    |
+| [US10](system-documentation/US10/US10.md) (SDP Activities)                                        |          | (fill in) |          |          |
+| [US11](system-documentation/US11/US11.md) (SDP Activities)                                        |          | (fill in) |          |          |
+| [US12](system-documentation/US12/US12.md) (SDP Activities)                                        |          | (fill in) |          |          |
+| [US13](system-documentation/US13/US13.md) (SDP Activities)                                        |          | (fill in) |          |          |
+| [US14](system-documentation/US14/US14.md) (SDP Activities)                                        |          |          | 1241237  |          |
+| [US20](system-documentation/US20/US20.md) (SDP Activities)                                        |          |          | 1241402  |          |
+| [US21](system-documentation/US21/US21.md) (SDP Activities)                                        |          |          | 1241164 / 1241402 |  |
 
-
+> **Notes:**
+> - US21: the code was developed by 1241164 and the documentation by 1241402.
+> - US30 (Update client personal data, medium priority) is not developed in Sprint 3, because it is mandatory only for teams of four students and this team has three.

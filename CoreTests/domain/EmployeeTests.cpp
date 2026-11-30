@@ -18,8 +18,10 @@ TEST(EmployeeTest, InvalidNameThrowsException) {
 }
 
 TEST(EmployeeTest, InvalidPhoneNumberThrowsException) {
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234", "joana@clinic.com"), std::invalid_argument); // Menos de 9 dígitos
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234567A", "joana@clinic.com"), std::invalid_argument); // Tem letras
+    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_THROW(Employee(1, "Nurse", "Joana", "9123456789", "joana@clinic.com"), std::invalid_argument); // Menos de 9 dígitos
+    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234567A", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_NO_THROW(Employee(1, "Nurse", "Joana", "00441234567", "joana@clinic.com")); // Tem letras
 }
 
 TEST(EmployeeTest, InvalidEmailThrowsException) {
@@ -108,4 +110,18 @@ TEST(EmployeeControllerTest, DuplicateEmailIsReportedOnSave) {
     ASSERT_TRUE(second.createEmployee("Nurse", "Joana Silva", "912345670", "ana@clinic.com"));
     EXPECT_FALSE(second.saveEmployee());
     EXPECT_FALSE(second.getLastError().empty());
+}
+
+TEST(EmployeeRepositoryTest, ValidatesRole) {
+    InMemoryEmployeeRepository repo;
+    EXPECT_TRUE(repo.validateRole("Receptionist"));
+    EXPECT_FALSE(repo.validateRole("Janitor"));
+}
+
+TEST(EmployeeControllerTest, InvalidRoleIsReportedWhenListingEmployees) {
+    InMemoryEmployeeRepository repo;
+    EmployeeController controller(repo);
+
+    EXPECT_TRUE(controller.getEmployeesByRole("Janitor").empty());
+    EXPECT_FALSE(controller.getLastError().empty());
 }

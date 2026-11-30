@@ -18,6 +18,7 @@ among them: error prevention; interface aesthetics and design; help and
 documentation; consistency and standards._
 
 - A rudimentary console-based user interface is acceptable just to demonstrate the system's capabilities.
+- The console application ("Console UKLabsMS APP") validates the data field by field and asks for it again immediately when it is invalid.
 
 ## Reliability
 _Refers to the integrity, compliance and interoperability of the software. The requirements to be considered are: frequency and severity of failure, possibility of recovery, possibility of prediction, accuracy, average time between failures._
@@ -49,6 +50,7 @@ configurability, installability, scalability and more._
 _Specifies or constraints the system design process. Examples may include: programming languages, software process, mandatory standards/patterns, use of development tools, class library, etc._
 
 - The architecture must allow for data persistence across various target platforms, which includes NoSQL, relational, and in-memory databases.
+  - Currently the data is kept in memory. Controllers and user interfaces only depend on repository interfaces (`IParameterRepository`, `ITestTypeRepository`, `IEmployeeRepository`, `IClientRepository`, `ILaboratoryRepository` and `ITestRepository`), so a relational database implementation can replace the in-memory one without changing them.
 - The English language is mandatory for all documentation and project artifacts.
 
 ### Implementation Constraints
@@ -60,6 +62,7 @@ database integrity, resource limits, operating system._
 - C++ is the mandatory programming language for the core application.
 - Developers should preferably use the CLion IDE.
 - All source code must be written in English.
+- CamelCase must be used to name the identifiers of the source code.
 
 ### Interface Constraints
 _Specifies or constraints the features inherent to the interaction of the
@@ -71,4 +74,4 @@ system being developed with other external systems._
 
 _Specifies a limitation or physical requirement regarding the hardware used to house the system, as for example: material, shape, size or weight._
 
-- n/a
+- The application must run on a machine with 8 GB of RAM.

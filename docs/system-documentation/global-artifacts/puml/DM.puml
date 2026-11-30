@@ -5,9 +5,11 @@ skinparam classAttributeIconSize 0
 
 class "Clinical Analysis Laboratory" {
     code
+    name
     address
     phoneNumber
     emailAddress
+    tin
     openingHour
     closingHour
 }
@@ -45,6 +47,9 @@ class "Lab Order" {
 }
 
 class Test {
+    internalCode
+    nhsCode
+    registrationDate
     prescriptionDate
     collectionDate
 }
@@ -114,6 +119,7 @@ Test "1 " -- "0..1 " Report : has >
 Test "1 " -- "1..* " "Test Parameter" : requests >
 
 "Test Parameter" " * " -- "1 " Parameter : refers to >
+"Clinical Analysis Laboratory" " * " -- "1..* " "Type of Test" : supports >
 
 "Type of Test" "1 " -- " *" Parameter : measures >
 

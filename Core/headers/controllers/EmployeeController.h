@@ -28,7 +28,8 @@ public:
     bool saveEmployee();
 
     std::string getLastError() const;
-    std::vector<std::shared_ptr<Employee>> getEmployeesByRole(const std::string& role) const;
+    // Validates the role first; returns an empty list and sets the error if the role is invalid.
+    std::vector<std::shared_ptr<Employee>> getEmployeesByRole(const std::string& role);
 };
 
 #endif // EMPLOYEECONTROLLER_H

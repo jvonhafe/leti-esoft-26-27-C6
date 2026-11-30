@@ -44,6 +44,8 @@ Client
 - 
 Clinical Chemistry Technologist
 - 
+Employee
+- 
 Medical Lab Technician
 - 
 Receptionist
@@ -160,12 +162,18 @@ etc.
 | Concept (A)                 | Association        | Concept (B) |
 |------------------------|:--------------:|------------:|
 | Administrator | manages | Type of Test |
+| Administrator | manages | Parameter |
 | Administrator | manages | Clinical Analysis Laboratory |
+| Administrator | registers | Employee |
 | Receptionist | registers | Client |
 | Receptionist | registers | Test |
+| Client | requests | Test |
 | Client | presents | Lab Order |
 | Lab Order | specifies | Type of Test |
 | Test | is of | Type of Test |
+| Test | performed at | Clinical Analysis Laboratory |
+| Type of Test | measures | Parameter |
+| Clinical Analysis Laboratory | supports | Type of Test |
 | Test | requests | Test Parameter |
 | Test Parameter | refers to | Parameter |
 | Test | requires | Sample |

@@ -49,6 +49,11 @@ std::string EmployeeController::getLastError() const {
     return lastError;
 }
 
-std::vector<std::shared_ptr<Employee>> EmployeeController::getEmployeesByRole(const std::string& role) const {
+std::vector<std::shared_ptr<Employee>> EmployeeController::getEmployeesByRole(const std::string& role) {
+    if (!repository.validateRole(role)) {
+        lastError = "Invalid Role. Must be a recognized function (e.g., Receptionist, Nurse, Specialist Doctor).";
+        return {};
+    }
+    lastError.clear();
     return repository.getEmployeesByRole(role);
 }

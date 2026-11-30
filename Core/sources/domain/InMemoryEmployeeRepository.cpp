@@ -1,4 +1,5 @@
 #include "../../headers/domain/InMemoryEmployeeRepository.h"
+#include <stdexcept>
 
 int InMemoryEmployeeRepository::generateNextId() const {
     return static_cast<int>(employees.size()) + 1;
@@ -35,6 +36,15 @@ bool InMemoryEmployeeRepository::save(const std::shared_ptr<Employee>& employee)
     }
     employees.push_back(employee);
     return true;
+}
+
+bool InMemoryEmployeeRepository::validateRole(const std::string& role) const {
+    try {
+        Employee::validateRole(role);
+        return true;
+    } catch (const std::invalid_argument&) {
+        return false;
+    }
 }
 
 std::vector<std::shared_ptr<Employee>> InMemoryEmployeeRepository::getEmployees() const {

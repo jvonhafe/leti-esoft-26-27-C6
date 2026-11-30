@@ -6,27 +6,26 @@ However, be aware, this is a pedagogical simplification. On further projects and
 
 By analyzing the problem statement, it is possible **to infer** the use cases depicted in the following diagram.
 
-![Use Case Diagram](svg/UCD.svg)
-
 **It is worth noting that (some of) these UC were inferred. Therefore, it is important to validate its existence with the SW Client as well as in what each UC actually consists of.**
 
-After receiving the User Stories of Sprint 2, the previous Use Case Diagram was updated in conformity as follows.
+After receiving the User Stories of Sprint 3, the Use Case Diagram was updated in conformity as follows. The use cases of the previous sprints are kept, and the use cases that were only inferred (and are not yet User Stories) are shown without a US number.
 
-![Use Case Diagram](...)
+![Use Case Diagram](svg/UCD.svg)
 
 **For each UC/US, it must be provided evidences of applying main activities of the software development process (requirements, analysis, design, tests and code). Gather those evidences on a separate file for each UC/US and set up a link as suggested below.**
 
 # Use Cases / User Stories
-| UC/US  | Description                                 |                   
-|:----|:--------------------------------------------|
-| US01 | [Register a new client](../US01/US01.md) |
-| US02 | [Register a test to be performed](../US02/US02.md) |
-| US03 | [Record samples](../US03/US03.md) |
-| US04 | [Record chemical analysis results](../US04/US04.md) |
-| US05 | [Write a diagnosis report](../US05/US05.md) |
-| US06 | [View test results](../US06/US06.md) |
-| US07 | [Manage test types](../US07/US07.md) |
-| US08 | [Manage parameters](../US08/US08.md) |
-| US09 | [Manage clinical analysis laboratories](../US09/US09.md) |
-| US10 | [Manage employees](../US10/US10.md) |
-| US11 | [Send notification to client](../US11/US11.md) |
+
+| UC/US | Description                                                  | Sprint |
+|:------|:-------------------------------------------------------------|:------:|
+| US10  | [Register a test type](../US10/US10.md)                      |   2    |
+| US11  | [Register a parameter](../US11/US11.md)                      |   2    |
+| US12  | [Register an employee](../US12/US12.md)                      |   2    |
+| US13  | [View a list of employees by role](../US13/US13.md)          |   2    |
+| US14  | [Register a clinical analysis laboratory](../US14/US14.md)   |   3    |
+| US20  | [Register a client](../US20/US20.md)                         |   3    |
+| US21  | [Register a test for a registered client](../US21/US21.md)   |   3    |
+
+**Not developed in this sprint:**
+- US30 - Update client personal data (medium priority, mandatory only for teams of four students).
+- Inferred use cases: record samples, record chemical analysis results, write a diagnosis report and view test results.

@@ -1,34 +1,36 @@
 @startuml
-title Use Case Diagram - Sprint 2
+title Use Case Diagram - Sprint 3
 
 left to right direction
 
 actor Administrator as Admin
-actor Receptionist as Receptionist
+actor "Laboratory\nReceptionist" as Receptionist
 actor "Medical Lab\nTechnician" as MedLabTech
 actor "Clinical Chemistry\nTechnologist" as ChemTech
 actor "Specialist\nDoctor" as Doctor
 actor Client as Client
 
-(UC01 - Register a new client) as RegisterClient
-(UC02 - Register a test to be performed) as RegisterTest
-(UC03 - Record samples) as RecordSamples
-(UC04 - Record chemical analysis results) as RecordResults
-(UC05 - Write a diagnosis report) as WriteReport
-(UC06 - View test results) as ViewResults
-
 (US10 - Register a test type) as US10
 (US11 - Register a parameter) as US11
 (US12 - Register an employee) as US12
 (US13 - View a list of employees by role) as US13
+(US14 - Register a clinical\nanalysis laboratory) as US14
+(US20 - Register a client) as US20
+(US21 - Register a test\nfor a registered client) as US21
+
+(UC - Record samples) as RecordSamples
+(UC - Record chemical analysis results) as RecordResults
+(UC - Write a diagnosis report) as WriteReport
+(UC - View test results) as ViewResults
 
 Admin --> US10
 Admin --> US11
 Admin --> US12
 Admin --> US13
+Admin --> US14
 
-Receptionist --> RegisterClient
-Receptionist --> RegisterTest
+Receptionist --> US20
+Receptionist --> US21
 
 MedLabTech --> RecordSamples
 
