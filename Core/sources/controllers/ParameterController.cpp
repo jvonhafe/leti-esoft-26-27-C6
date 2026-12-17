@@ -1,15 +1,19 @@
 #include "../../headers/controllers/ParameterController.h"
+#include "../../headers/controllers/App.h"
 #include <exception>
 
-ParameterController::ParameterController(IParameterRepository& repo)
-    : repository(repo) {}
+ParameterController::ParameterController()
+    : service(App::getInstance()->getParameterService()) {}
+
+ParameterController::ParameterController(std::shared_ptr<ParameterService> service)
+    : service(std::move(service)) {}
 
 bool ParameterController::createParameter(const std::string& code, const std::string& name, const std::string& description,
                                           const std::string& metric, double min, double max) {
     lastError.clear();
     currentParameter.reset();
     try {
-        currentParameter = repository.createParameter(code, name, description, metric, min, max);
+        currentParameter = service->create(code, name, description, metric, min, max);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -22,7 +26,7 @@ bool ParameterController::createParameter(const std::string& code, const std::st
     lastError.clear();
     currentParameter.reset();
     try {
-        currentParameter = repository.createParameter(code, name, description, metric);
+        currentParameter = service->create(code, name, description, metric);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -35,7 +39,7 @@ bool ParameterController::saveParameter() {
         lastError = "No parameter data to save.";
         return false;
     }
-    if (!repository.save(*currentParameter)) {
+    if (!service->save(*currentParameter)) {
         lastError = "Parameter Code already exists in the system!";
         return false;
     }

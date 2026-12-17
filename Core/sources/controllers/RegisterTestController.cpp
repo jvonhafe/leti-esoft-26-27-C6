@@ -1,31 +1,38 @@
 #include "../../headers/controllers/RegisterTestController.h"
+#include "../../headers/controllers/App.h"
+#include <exception>
 
-RegisterTestController::RegisterTestController(ITestRepository& testRepo,
-                                               ILaboratoryRepository& labRepo,
-                                               IClientRepository& clientRepo,
-                                               ITestTypeRepository& testTypeRepo)
-    : testRepo(testRepo),
-      labRepo(labRepo),
-      clientRepo(clientRepo),
-      testTypeRepo(testTypeRepo),
+RegisterTestController::RegisterTestController()
+    : testService(App::getInstance()->getTestService()),
+      labService(App::getInstance()->getLaboratoryService()),
+      clientService(App::getInstance()->getClientService()),
+      testTypeService(App::getInstance()->getTestTypeService()),
       currentTest(std::nullopt) {}
 
-RegisterTestController::~RegisterTestController() = default;
+RegisterTestController::RegisterTestController(std::shared_ptr<TestService> testService,
+                                               std::shared_ptr<LaboratoryService> labService,
+                                               std::shared_ptr<ClientService> clientService,
+                                               std::shared_ptr<TestTypeService> testTypeService)
+    : testService(std::move(testService)),
+      labService(std::move(labService)),
+      clientService(std::move(clientService)),
+      testTypeService(std::move(testTypeService)),
+      currentTest(std::nullopt) {}
 
 std::vector<ClinicalAnalysisLaboratory> RegisterTestController::getLaboratories() const {
-    return labRepo.getAll();
+    return labService->getAll();
 }
 
 std::optional<Client> RegisterTestController::getClientByTin(const std::string& tin) const {
-    return clientRepo.findByTin(tin);
+    return clientService->findByTin(tin);
 }
 
 std::optional<Client> RegisterTestController::getClientByCitizenCardNumber(const std::string& citizenCardNumber) const {
-    return clientRepo.findByCitizenCardNumber(citizenCardNumber);
+    return clientService->findByCitizenCardNumber(citizenCardNumber);
 }
 
 std::vector<TestType> RegisterTestController::getTestTypes() const {
-    return testTypeRepo.getTestTypes();
+    return testTypeService->getAll();
 }
 
 bool RegisterTestController::createTest(const std::string& nhsCode,
@@ -37,23 +44,23 @@ bool RegisterTestController::createTest(const std::string& nhsCode,
     currentTest.reset();
 
     // AC21-2: the laboratory must be one of the registered laboratories.
-    if (!labRepo.existsByCode(laboratory.getCode())) {
+    if (!labService->existsByCode(laboratory.getCode())) {
         lastError = "The selected laboratory is not registered.";
         return false;
     }
     // The test is registered for a registered client (US21).
-    if (!clientRepo.existsByCitizenCardNumber(client.getCitizenCardNumber())) {
+    if (!clientService->existsByCitizenCardNumber(client.getCitizenCardNumber())) {
         lastError = "The client is not registered.";
         return false;
     }
-    if (testRepo.existsByNhsCode(nhsCode)) {
+    if (testService->existsByNhsCode(nhsCode)) {
         lastError = "A test with this NHS code already exists.";
         return false;
     }
 
     try {
         // The Test is created by the repository (Creator), not by the controller.
-        currentTest = testRepo.createTest(nhsCode, client, laboratory, testType, selectedParameters);
+        currentTest = testService->create(nhsCode, client, laboratory, testType, selectedParameters);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -66,7 +73,7 @@ bool RegisterTestController::saveTest() {
         lastError = "No test created to save.";
         return false;
     }
-    if (!testRepo.save(*currentTest)) {
+    if (!testService->save(*currentTest)) {
         lastError = "Duplicate test internal code or NHS code.";
         return false;
     }

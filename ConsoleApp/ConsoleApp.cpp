@@ -1,15 +1,10 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "../Core/headers/domain/InMemoryTestTypeRepository.h"
-#include "../Core/headers/domain/InMemoryParameterRepository.h"
+#include "../Core/headers/controllers/App.h"
 #include "../Core/headers/domain/Parameter.h"
-#include "../Core/headers/domain/InMemoryEmployeeRepository.h"
 #include "../Core/headers/domain/Employee.h"
 #include "../Core/headers/domain/SpecialistDoctor.h"
-#include "../Core/headers/domain/InMemoryLaboratoryRepository.h"
-#include "../Core/headers/domain/InMemoryClientRepository.h"
-#include "../Core/headers/domain/InMemoryTestRepository.h"
 #include "../Core/headers/controllers/TestTypeController.h"
 #include "../Core/headers/controllers/ParameterController.h"
 #include "../Core/headers/controllers/EmployeeController.h"
@@ -20,8 +15,8 @@
 
 using namespace std;
 
-void runUS13(IEmployeeRepository& empRepo) {
-    EmployeeController controller(empRepo);
+void runUS13() {
+    EmployeeController controller;
     string role;
 
     cout << "\n--- VIEW EMPLOYEES BY ROLE ---" << endl;
@@ -60,8 +55,8 @@ void runUS13(IEmployeeRepository& empRepo) {
     }
 }
 
-void runUS12(IEmployeeRepository& empRepo) {
-    EmployeeController controller(empRepo);
+void runUS12() {
+    EmployeeController controller;
     string role, name, phone, email, doctorIndexNumber;
 
     cout << "\n--- REGISTER AN EMPLOYEE ---" << endl;
@@ -127,8 +122,8 @@ void runUS12(IEmployeeRepository& empRepo) {
     }
 }
 
-void runUS11(IParameterRepository& paramRepo) {
-    ParameterController controller(paramRepo);
+void runUS11() {
+    ParameterController controller;
     string code, name, description, metric;
 
     cout << "\n--- REGISTER A PARAMETER ---" << endl;
@@ -208,8 +203,8 @@ void runUS11(IParameterRepository& paramRepo) {
     }
 }
 
-void runUS10(ITestTypeRepository& ttRepo, IParameterRepository& paramRepo) {
-    TestTypeController controller(ttRepo);
+void runUS10() {
+    TestTypeController controller;
     string internalCode, nhsCode, description;
 
     cout << "\n--- REGISTER A TEST TYPE ---" << endl;
@@ -221,7 +216,7 @@ void runUS10(ITestTypeRepository& ttRepo, IParameterRepository& paramRepo) {
     cout << "Enter Description: ";
     getline(cin, description);
 
-    vector<Parameter> allParams = paramRepo.getParameters();
+    vector<Parameter> allParams = controller.getParameters();
     vector<Parameter> selectedParams;
 
     if (allParams.empty()) {
@@ -268,8 +263,8 @@ void runUS10(ITestTypeRepository& ttRepo, IParameterRepository& paramRepo) {
     }
 }
 
-void runUS14(ILaboratoryRepository& labRepo, ITestTypeRepository& ttRepo) {
-    RegisterLaboratoryController controller(labRepo, ttRepo);
+void runUS14() {
+    RegisterLaboratoryController controller;
     string code, name, address, phoneNumber, tin;
 
     cout << "\n--- REGISTER A CLINICAL ANALYSIS LABORATORY (US14) ---" << endl;
@@ -363,11 +358,8 @@ void runUS14(ILaboratoryRepository& labRepo, ITestTypeRepository& ttRepo) {
     }
 }
 
-void runUS21(ITestRepository& testRepo,
-             ILaboratoryRepository& labRepo,
-             IClientRepository& clientRepo,
-             ITestTypeRepository& ttRepo) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+void runUS21() {
+    RegisterTestController controller;
 
     cout << "\n--- REGISTER A TEST FOR A CLIENT (US21) ---" << endl;
 
@@ -394,13 +386,13 @@ void runUS21(ITestRepository& testRepo,
     ClinicalAnalysisLaboratory selectedLab = labs[labChoice - 1];
 
     // 2. Identificar Cliente registado (por NIF / TIN)
-    string clientTin;
-    cout << "\nEnter Client TIN (NIF) [Seeded demo TIN: 234567890]: ";
-    cin >> clientTin;
+    string citizenCard;
+    cout << "\nEnter Client Citizen Card Number [Seeded demo CC: 12345678]: ";
+    cin >> citizenCard;
 
-    auto clientOpt = controller.getClientByTin(clientTin);
+    auto clientOpt = controller.getClientByCitizenCardNumber(citizenCard);
     if (!clientOpt.has_value()) {
-        cout << "Error: Client with TIN '" << clientTin << "' not found! Register the client first (US20)." << endl;
+        cout << "Error: Client with Citizen Card Number '" << citizenCard << "' not found! Register the client first (US20)." << endl;
         return;
     }
     Client selectedClient = clientOpt.value();
@@ -489,8 +481,8 @@ void runUS21(ITestRepository& testRepo,
     }
 }
 
-void runUS20(IClientRepository& clientRepo) {
-    RegisterClientController controller(clientRepo);
+void runUS20() {
+    RegisterClientController controller;
     string name, citizenCard, nhs, tin, birthDate, phone, email, sex;
 
     cout << "\n--- REGISTER A CLIENT (US20) ---" << endl;
@@ -583,17 +575,13 @@ void runUS20(IClientRepository& clientRepo) {
 }
 
 int main() {
-    InMemoryTestTypeRepository testTypeRepository;
-    InMemoryParameterRepository parameterRepository;
-    InMemoryEmployeeRepository employeeRepository;
-    InMemoryLaboratoryRepository laboratoryRepository;
-    InMemoryClientRepository clientRepository;
-    InMemoryTestRepository testRepository;
+    App* app = App::getInstance();
 
     // Dados base pré-carregados para demonstração imediata da US21
-    laboratoryRepository.save(ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"));
-    clientRepository.save(Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
-
+    app->getLaboratoryService()->save(
+        ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"));
+    app->getClientService()->save(
+        Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
     int option;
     do {
         cout << "\n=== Console UKLabsMS APP ===" << endl;
@@ -609,13 +597,13 @@ int main() {
         cin >> option;
 
         switch (option) {
-        case 1: runUS11(parameterRepository); break;
-        case 2: runUS10(testTypeRepository, parameterRepository); break;
-        case 3: runUS12(employeeRepository); break;
-        case 4: runUS13(employeeRepository); break;
-        case 5: runUS21(testRepository, laboratoryRepository, clientRepository, testTypeRepository); break;
-        case 6: runUS20(clientRepository); break;
-        case 7: runUS14(laboratoryRepository, testTypeRepository); break;
+            case 1: runUS11(); break;
+            case 2: runUS10(); break;
+            case 3: runUS12(); break;
+            case 4: runUS13(); break;
+            case 5: runUS21(); break;
+            case 6: runUS20(); break;
+            case 7: runUS14(); break;
 
         case 0: cout << "Exiting..." << endl; break;
         default: cout << "Invalid option!" << endl;

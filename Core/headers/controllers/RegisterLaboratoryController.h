@@ -1,24 +1,26 @@
 #ifndef REGISTERLABORATORYCONTROLLER_H
 #define REGISTERLABORATORYCONTROLLER_H
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-#include "../domain/ILaboratoryRepository.h"
-#include "../domain/ITestTypeRepository.h"
+#include "../domain/services/LaboratoryService.h"
+#include "../domain/services/TestTypeService.h"
 #include "../domain/ClinicalAnalysisLaboratory.h"
 
 // US14 - Register a clinical analysis laboratory.
 class RegisterLaboratoryController {
 private:
-    ILaboratoryRepository& labRepo;
-    ITestTypeRepository& testTypeRepo;
+    std::shared_ptr<LaboratoryService> labService;
+    std::shared_ptr<TestTypeService> testTypeService;
     std::optional<ClinicalAnalysisLaboratory> currentLaboratory;
     std::string lastError;
 
 public:
-    RegisterLaboratoryController(ILaboratoryRepository& labRepo,
-                                 ITestTypeRepository& testTypeRepo);
+    RegisterLaboratoryController();
+    RegisterLaboratoryController(std::shared_ptr<LaboratoryService> labService,
+                                 std::shared_ptr<TestTypeService> testTypeService);
 
     std::vector<TestType> getTestTypes() const;
 

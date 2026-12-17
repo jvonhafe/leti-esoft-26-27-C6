@@ -1,8 +1,12 @@
 #include "../../headers/controllers/RegisterClientController.h"
+#include "../../headers/controllers/App.h"
 #include <exception>
 
-RegisterClientController::RegisterClientController(IClientRepository& repository)
-    : repository(repository) {}
+RegisterClientController::RegisterClientController()
+    : service(App::getInstance()->getClientService()) {}
+
+RegisterClientController::RegisterClientController(std::shared_ptr<ClientService> service)
+    : service(std::move(service)) {}
 
 bool RegisterClientController::createClient(const std::string& citizenCardNumber,
                                             const std::string& nhsNumber,
@@ -14,7 +18,7 @@ bool RegisterClientController::createClient(const std::string& citizenCardNumber
     lastError.clear();
     currentClient.reset();
     try {
-        currentClient = repository.createClient(citizenCardNumber, nhsNumber, tin, birthDate,
+        currentClient = service->create(citizenCardNumber, nhsNumber, tin, birthDate,
                                                 phoneNumber, email, name);
         return true;
     } catch (const std::exception& e) {
@@ -34,7 +38,7 @@ bool RegisterClientController::createClient(const std::string& citizenCardNumber
     lastError.clear();
     currentClient.reset();
     try {
-        currentClient = repository.createClient(citizenCardNumber, nhsNumber, tin, birthDate,
+        currentClient = service->create(citizenCardNumber, nhsNumber, tin, birthDate,
                                                 phoneNumber, email, name, sex);
         return true;
     } catch (const std::exception& e) {
@@ -48,13 +52,13 @@ bool RegisterClientController::saveClient() {
         lastError = "No client created to save.";
         return false;
     }
-    if (!repository.save(*currentClient)) {
+    if (!service->save(*currentClient)) {
         // Tell the user which number is already registered (AC20-1).
-        if (repository.existsByCitizenCardNumber(currentClient->getCitizenCardNumber())) {
+        if (service->existsByCitizenCardNumber(currentClient->getCitizenCardNumber())) {
             lastError = "A client with this Citizen Card Number is already registered.";
-        } else if (repository.existsByNhsNumber(currentClient->getNhsNumber())) {
+        } else if (service->existsByNhsNumber(currentClient->getNhsNumber())) {
             lastError = "A client with this NHS Number is already registered.";
-        } else if (repository.existsByTin(currentClient->getTin())) {
+        } else if (service->existsByTin(currentClient->getTin())) {
             lastError = "A client with this TIF is already registered.";
         } else {
             lastError = "The client could not be saved.";

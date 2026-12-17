@@ -1,21 +1,23 @@
 #ifndef PARAMETERCONTROLLER_H
 #define PARAMETERCONTROLLER_H
 
+#include <memory>
 #include <optional>
 #include <string>
 #include "../domain/Parameter.h"
-#include "../domain/IParameterRepository.h"
+#include "../domain/services/ParameterService.h"
 
 // US11 - Register a parameter.
 // The controller only coordinates the use case: the Parameter is created by the repository (Creator).
 class ParameterController {
 private:
-    IParameterRepository& repository;
+    std::shared_ptr<ParameterService> service;
     std::optional<Parameter> currentParameter;
     std::string lastError;
 
 public:
-    explicit ParameterController(IParameterRepository& repo);
+    ParameterController();
+    explicit ParameterController(std::shared_ptr<ParameterService> service);
 
     // Numeric metric (with reference values).
     bool createParameter(const std::string& code, const std::string& name, const std::string& description,

@@ -1,20 +1,22 @@
 #ifndef REGISTERCLIENTCONTROLLER_H
 #define REGISTERCLIENTCONTROLLER_H
 
+#include <memory>
 #include <optional>
 #include <string>
-#include "../domain/IClientRepository.h"
+#include "../domain/services/ClientService.h"
 #include "../domain/Client.h"
 
 // US20 - Register a client.
 class RegisterClientController {
 private:
-    IClientRepository& repository;
+    std::shared_ptr<ClientService> service;
     std::optional<Client> currentClient;
     std::string lastError;
 
 public:
-    explicit RegisterClientController(IClientRepository& repository);
+    RegisterClientController();
+    explicit RegisterClientController(std::shared_ptr<ClientService> service);
 
     // Variant without the optional Sex field (AC20-2).
     bool createClient(const std::string& citizenCardNumber,

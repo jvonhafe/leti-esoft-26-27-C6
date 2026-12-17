@@ -4,19 +4,20 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "../domain/IEmployeeRepository.h"
+#include "../domain/services/EmployeeService.h"
 #include "../domain/SpecialistDoctor.h"
 
 // US12 (register an employee) and US13 (view employees by role).
 // The controller only coordinates the use cases: the Employee is created by the repository (Creator).
 class EmployeeController {
 private:
-    IEmployeeRepository& repository;
+    std::shared_ptr<EmployeeService> service;
     std::shared_ptr<Employee> currentEmployee;
     std::string lastError;
 
 public:
-    explicit EmployeeController(IEmployeeRepository& repo);
+    EmployeeController();
+    explicit EmployeeController(std::shared_ptr<EmployeeService> service);
 
     // Any role except Specialist Doctor.
     bool createEmployee(const std::string& role, const std::string& name,

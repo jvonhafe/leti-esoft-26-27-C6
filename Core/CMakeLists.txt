@@ -22,6 +22,7 @@ add_library(Core
         headers/domain/Test.h
         headers/domain/ITestRepository.h
         headers/domain/InMemoryTestRepository.h
+        headers/domain/RepositoryFactory.h
         # Headers - Controllers
         headers/controllers/TestTypeController.h
         headers/controllers/ParameterController.h
@@ -29,7 +30,17 @@ add_library(Core
         headers/controllers/RegisterTestController.h
         headers/controllers/RegisterClientController.h
         headers/controllers/RegisterLaboratoryController.h
+        headers/controllers/ConfigFileReader.h
+        headers/infrastructure/memory/MemoryRepositoryFactory.h
+        # Headers - Services
+        headers/domain/services/ParameterService.h
+        headers/domain/services/TestTypeService.h
+        headers/domain/services/EmployeeService.h
+        headers/domain/services/LaboratoryService.h
+        headers/domain/services/ClientService.h
+        headers/domain/services/TestService.h
 
+        headers/controllers/App.h
 
         # Sources - Shared
         sources/domain/shared/Result.cpp
@@ -55,5 +66,14 @@ add_library(Core
         sources/controllers/RegisterTestController.cpp
         sources/controllers/RegisterClientController.cpp
         sources/controllers/RegisterLaboratoryController.cpp
+        sources/infrastructure/memory/MemoryRepositoryFactory.cpp
+        # Sources - Services
+        sources/domain/services/ParameterService.cpp
+        sources/domain/services/TestTypeService.cpp
+        sources/domain/services/EmployeeService.cpp
+        sources/domain/services/LaboratoryService.cpp
+        sources/domain/services/ClientService.cpp
+        sources/domain/services/TestService.cpp
 
+        sources/controllers/App.cpp
 )
