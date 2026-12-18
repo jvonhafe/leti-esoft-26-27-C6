@@ -1,17 +1,27 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "../../Core/headers/domain/Test.h"
 #include "../../Core/headers/domain/InMemoryTestRepository.h"
 #include "../../Core/headers/domain/InMemoryLaboratoryRepository.h"
 #include "../../Core/headers/domain/InMemoryClientRepository.h"
 #include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
+#include "../../Core/headers/domain/services/TestService.h"
+#include "../../Core/headers/domain/services/LaboratoryService.h"
+#include "../../Core/headers/domain/services/ClientService.h"
+#include "../../Core/headers/domain/services/TestTypeService.h"
 #include "../../Core/headers/controllers/RegisterTestController.h"
 
 class TestUS21Fixture : public ::testing::Test {
 protected:
-    InMemoryTestRepository testRepo;
-    InMemoryLaboratoryRepository labRepo;
-    InMemoryClientRepository clientRepo;
-    InMemoryTestTypeRepository ttRepo;
+    std::shared_ptr<InMemoryTestRepository> testRepo;
+    std::shared_ptr<InMemoryLaboratoryRepository> labRepo;
+    std::shared_ptr<InMemoryClientRepository> clientRepo;
+    std::shared_ptr<InMemoryTestTypeRepository> ttRepo;
+
+    std::shared_ptr<TestService> testService;
+    std::shared_ptr<LaboratoryService> labService;
+    std::shared_ptr<ClientService> clientService;
+    std::shared_ptr<TestTypeService> ttService;
 
     ClinicalAnalysisLaboratory sampleLab{"LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"};
     Client sampleClient{"12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"};
@@ -19,21 +29,31 @@ protected:
     TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
 
     void SetUp() override {
-        labRepo.save(sampleLab);
-        clientRepo.save(sampleClient);
-        ttRepo.save(sampleTestType);
+        testRepo = std::make_shared<InMemoryTestRepository>();
+        labRepo = std::make_shared<InMemoryLaboratoryRepository>();
+        clientRepo = std::make_shared<InMemoryClientRepository>();
+        ttRepo = std::make_shared<InMemoryTestTypeRepository>();
+
+        testService = std::make_shared<TestService>(testRepo);
+        labService = std::make_shared<LaboratoryService>(labRepo);
+        clientService = std::make_shared<ClientService>(clientRepo);
+        ttService = std::make_shared<TestTypeService>(ttRepo);
+
+        labRepo->save(sampleLab);
+        clientRepo->save(sampleClient);
+        ttRepo->save(sampleTestType);
     }
 };
 
 // 1. Testar criação e gravação com sucesso (AC21-1 e AC21-2)
 TEST_F(TestUS21Fixture, CreateAndSaveValidTestSucceeds) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
 
     bool created = controller.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
     ASSERT_TRUE(created);
     EXPECT_TRUE(controller.saveTest());
 
-    auto allTests = testRepo.getAll();
+    auto allTests = testRepo->getAll();
     ASSERT_EQ(allTests.size(), 1);
     EXPECT_EQ(allTests[0].getInternalCode(), "000000000001");
     EXPECT_EQ(allTests[0].getNhsCode(), "NHS123456789");
@@ -68,7 +88,7 @@ TEST_F(TestUS21Fixture, EmptyParametersThrowsException) {
 
 // 5. Testar rejeição de código NHS duplicado no repositório
 TEST_F(TestUS21Fixture, DuplicateNhsCodeFails) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
 
     ASSERT_TRUE(controller.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam}));
     ASSERT_TRUE(controller.saveTest());
@@ -87,34 +107,33 @@ TEST_F(TestUS21Fixture, NhsCodeTooLongThrowsException) {
 
 // 7. Testar chamar saveTest() sem ter chamado createTest() primeiro
 TEST_F(TestUS21Fixture, SaveTestWithoutCreatingFirstReturnsFalse) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
 
     EXPECT_FALSE(controller.saveTest());
-    EXPECT_TRUE(testRepo.getAll().empty());
+    EXPECT_TRUE(testRepo->getAll().empty());
 }
 
 // 8. Testar associação ao laboratório exato escolhido (AC21-1 e AC21-2)
 TEST_F(TestUS21Fixture, AssociatesSelectedLaboratoryWhenMultipleExist) {
     ClinicalAnalysisLaboratory secondLab{"LAB02", "Gaia South Lab", "Av. da Republica 50", "229876543", "509876543"};
-    labRepo.save(secondLab);
+    labRepo->save(secondLab);
 
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
     auto labs = controller.getLaboratories();
     ASSERT_EQ(labs.size(), 2);
 
-    // Seleciona explicitamente o segundo laboratório (LAB02) e não o primeiro (LAB01)
     ASSERT_TRUE(controller.createTest("NHS987654321", sampleClient, labs[1], sampleTestType, {sampleParam}));
     ASSERT_TRUE(controller.saveTest());
 
-    auto allTests = testRepo.getAll();
+    auto allTests = testRepo->getAll();
     ASSERT_EQ(allTests.size(), 1);
     EXPECT_EQ(allTests[0].getLaboratory().getCode(), "LAB02");
     EXPECT_EQ(allTests[0].getLaboratory().getName(), "Gaia South Lab");
 }
 
-// 9. O cliente é encontrado pelo Citizen Card Number (o rececionista pede o cartão de cidadão)
+// 9. O cliente é encontrado pelo Citizen Card Number
 TEST_F(TestUS21Fixture, ClientIsFoundByCitizenCardNumber) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
 
     auto found = controller.getClientByCitizenCardNumber("12345678");
     ASSERT_TRUE(found.has_value());
@@ -124,7 +143,7 @@ TEST_F(TestUS21Fixture, ClientIsFoundByCitizenCardNumber) {
 
 // 10. AC21-2: só se pode escolher um laboratório registado
 TEST_F(TestUS21Fixture, UnregisteredLaboratoryIsRejected) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
     ClinicalAnalysisLaboratory unknownLab{"LAB99", "Unknown Lab", "Rua Nenhuma 1", "221111111", "501111111"};
 
     EXPECT_FALSE(controller.createTest("NHS123456789", sampleClient, unknownLab, sampleTestType, {sampleParam}));
@@ -134,7 +153,7 @@ TEST_F(TestUS21Fixture, UnregisteredLaboratoryIsRejected) {
 
 // 11. O teste só pode ser registado para um cliente registado
 TEST_F(TestUS21Fixture, UnregisteredClientIsRejected) {
-    RegisterTestController controller(testRepo, labRepo, clientRepo, ttRepo);
+    RegisterTestController controller(testService, labService, clientService, ttService);
     Client unknown{"87654321", "123456789", "123456789", "1980-01-01", "923456789", "x@y.com", "Maria"};
 
     EXPECT_FALSE(controller.createTest("NHS123456789", unknown, sampleLab, sampleTestType, {sampleParam}));
@@ -152,10 +171,10 @@ TEST_F(TestUS21Fixture, ParameterOutsideTestTypeThrowsException) {
 
 // 13. O repositório cria o teste (Creator) mas só o guarda em save()
 TEST_F(TestUS21Fixture, RepositoryCreatesTestWithoutStoringIt) {
-    ::Test t = testRepo.createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
+    ::Test t = testRepo->createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
     EXPECT_EQ(t.getInternalCode(), "000000000001");
     EXPECT_FALSE(t.getRegistrationDate().empty());
-    EXPECT_TRUE(testRepo.getAll().empty());
-    EXPECT_TRUE(testRepo.save(t));
-    EXPECT_EQ(testRepo.generateNextCode(), "000000000002");
+    EXPECT_TRUE(testRepo->getAll().empty());
+    EXPECT_TRUE(testRepo->save(t));
+    EXPECT_EQ(testRepo->generateNextCode(), "000000000002");
 }

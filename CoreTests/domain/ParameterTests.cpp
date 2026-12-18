@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include <stdexcept>
 #include "../../Core/headers/domain/Parameter.h"
 #include "../../Core/headers/domain/InMemoryParameterRepository.h"
+#include "../../Core/headers/domain/services/ParameterService.h"
 #include "../../Core/headers/controllers/ParameterController.h"
 
 TEST(ParameterTest, CodeHasExactly5AlphanumericChars) {
@@ -54,7 +56,7 @@ TEST(ParameterRepositoryTest, CreatesNumericParameterWithoutStoringIt) {
     Parameter p = repo.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5);
     EXPECT_TRUE(p.getIsNumericMetric());
     EXPECT_EQ(p.getMinimumReferenceValue(), 4.0);
-    EXPECT_TRUE(repo.getParameters().empty());   // only stored by save()
+    EXPECT_TRUE(repo.getParameters().empty());
 }
 
 TEST(ParameterRepositoryTest, CreatesNonNumericParameter) {
@@ -68,45 +70,49 @@ TEST(ParameterRepositoryTest, CreateThrowsWhenDataIsInvalid) {
     EXPECT_THROW(repo.createParameter("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5), std::invalid_argument);
 }
 
-// ---------- Controller (US11 flow) ----------
+// ---------- Controller (US11 flow with ParameterService) ----------
 
 TEST(ParameterControllerTest, CreatesAndSavesNumericParameter) {
-    InMemoryParameterRepository repo;
-    ParameterController controller(repo);
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<ParameterService>(repo);
+    ParameterController controller(service);
 
     ASSERT_TRUE(controller.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
     EXPECT_TRUE(controller.saveParameter());
-    EXPECT_EQ(repo.getParameters().size(), 1u);
+    EXPECT_EQ(repo->getParameters().size(), 1u);
 }
 
 TEST(ParameterControllerTest, CreatesAndSavesNonNumericParameter) {
-    InMemoryParameterRepository repo;
-    ParameterController controller(repo);
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<ParameterService>(repo);
+    ParameterController controller(service);
 
     ASSERT_TRUE(controller.createParameter("P0002", "Covid Result", "Covid-19 test result", "pos/neg"));
     EXPECT_TRUE(controller.saveParameter());
-    EXPECT_FALSE(repo.getParameters()[0].getIsNumericMetric());
+    EXPECT_FALSE(repo->getParameters()[0].getIsNumericMetric());
 }
 
 TEST(ParameterControllerTest, InvalidDataIsReportedAndNothingIsSaved) {
-    InMemoryParameterRepository repo;
-    ParameterController controller(repo);
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<ParameterService>(repo);
+    ParameterController controller(service);
 
     EXPECT_FALSE(controller.createParameter("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveParameter());
-    EXPECT_TRUE(repo.getParameters().empty());
+    EXPECT_TRUE(repo->getParameters().empty());
 }
 
 TEST(ParameterControllerTest, DuplicateCodeIsReportedOnSave) {
-    InMemoryParameterRepository repo;
-    ParameterController first(repo);
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<ParameterService>(repo);
+    ParameterController first(service);
     ASSERT_TRUE(first.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5));
     ASSERT_TRUE(first.saveParameter());
 
-    ParameterController second(repo);
+    ParameterController second(service);
     ASSERT_TRUE(second.createParameter("P0001", "WBC", "White Blood Cells", "10^9/L", 4.5, 11.0));
     EXPECT_FALSE(second.saveParameter());
     EXPECT_FALSE(second.getLastError().empty());
-    EXPECT_EQ(repo.getParameters().size(), 1u);
+    EXPECT_EQ(repo->getParameters().size(), 1u);
 }

@@ -1,14 +1,18 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include <stdexcept>
 #include "../../Core/headers/domain/TestType.h"
 #include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
+#include "../../Core/headers/domain/InMemoryParameterRepository.h"
+#include "../../Core/headers/domain/services/TestTypeService.h"
+#include "../../Core/headers/domain/services/ParameterService.h"
 #include "../../Core/headers/controllers/TestTypeController.h"
 
 class TestTypeFixture : public ::testing::Test {
 protected:
     std::vector<Parameter> validParams;
     void SetUp() override {
-        validParams.push_back(Parameter("P0001", "Name", "Desc", "mg/L", true, 10.0, 20.0)); // Adicionado 'true'
+        validParams.push_back(Parameter("P0001", "Name", "Desc", "mg/L", true, 10.0, 20.0));
     }
 };
 
@@ -56,7 +60,7 @@ TEST_F(TestTypeFixture, RepositoryCreatesTestTypeWithoutStoringIt) {
     InMemoryTestTypeRepository repo;
     TestType t = repo.createTestType("1234", "NHS12", "Blood Test", validParams);
     EXPECT_EQ(t.getDescription(), "Blood Test");
-    EXPECT_TRUE(repo.getTestTypes().empty());   // only stored by save()
+    EXPECT_TRUE(repo.getTestTypes().empty());
 }
 
 TEST_F(TestTypeFixture, RepositoryCreateThrowsWhenDataIsInvalid) {
@@ -64,36 +68,46 @@ TEST_F(TestTypeFixture, RepositoryCreateThrowsWhenDataIsInvalid) {
     EXPECT_THROW(repo.createTestType("12", "NHS12", "Blood Test", validParams), std::invalid_argument);
 }
 
-// ---------- Controller (US10 flow) ----------
+// ---------- Controller (US10 flow with TestTypeService + ParameterService) ----------
 
 TEST_F(TestTypeFixture, ControllerCreatesAndSavesTestType) {
-    InMemoryTestTypeRepository repo;
-    TestTypeController controller(repo);
+    auto repo = std::make_shared<InMemoryTestTypeRepository>();
+    auto paramRepo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<TestTypeService>(repo);
+    auto paramService = std::make_shared<ParameterService>(paramRepo);
+    TestTypeController controller(service, paramService);
 
     ASSERT_TRUE(controller.createTestType("1234", "NHS12", "Blood Test", validParams));
     EXPECT_TRUE(controller.saveTestType());
-    EXPECT_EQ(repo.getTestTypes().size(), 1u);
+    EXPECT_EQ(repo->getTestTypes().size(), 1u);
 }
 
 TEST_F(TestTypeFixture, ControllerReportsInvalidDataAndSavesNothing) {
-    InMemoryTestTypeRepository repo;
-    TestTypeController controller(repo);
+    auto repo = std::make_shared<InMemoryTestTypeRepository>();
+    auto paramRepo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<TestTypeService>(repo);
+    auto paramService = std::make_shared<ParameterService>(paramRepo);
+    TestTypeController controller(service, paramService);
 
     EXPECT_FALSE(controller.createTestType("12", "NHS12", "Blood Test", validParams));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveTestType());
-    EXPECT_TRUE(repo.getTestTypes().empty());
+    EXPECT_TRUE(repo->getTestTypes().empty());
 }
 
 TEST_F(TestTypeFixture, ControllerReportsDuplicateCodeOnSave) {
-    InMemoryTestTypeRepository repo;
-    TestTypeController first(repo);
+    auto repo = std::make_shared<InMemoryTestTypeRepository>();
+    auto paramRepo = std::make_shared<InMemoryParameterRepository>();
+    auto service = std::make_shared<TestTypeService>(repo);
+    auto paramService = std::make_shared<ParameterService>(paramRepo);
+
+    TestTypeController first(service, paramService);
     ASSERT_TRUE(first.createTestType("1234", "NHS12", "Blood Test", validParams));
     ASSERT_TRUE(first.saveTestType());
 
-    TestTypeController second(repo);
+    TestTypeController second(service, paramService);
     ASSERT_TRUE(second.createTestType("1234", "NHS99", "Other Test", validParams));
     EXPECT_FALSE(second.saveTestType());
     EXPECT_FALSE(second.getLastError().empty());
-    EXPECT_EQ(repo.getTestTypes().size(), 1u);
+    EXPECT_EQ(repo->getTestTypes().size(), 1u);
 }

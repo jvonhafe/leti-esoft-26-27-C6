@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "../../Core/headers/domain/Client.h"
 #include "../../Core/headers/domain/InMemoryClientRepository.h"
+#include "../../Core/headers/domain/services/ClientService.h"
 #include "../../Core/headers/controllers/RegisterClientController.h"
 
 // ---------- Domain validation (AC20-1 format, AC20-2, additional criteria) ----------
@@ -86,7 +88,7 @@ TEST_F(ClientRepositoryFixture, CreatesClientWithoutStoringIt) {
     Client c = repo.createClient("11111111", "111111111", "111111111", "1990-01-01",
                                  "911111111", "ana@email.com", "Ana");
     EXPECT_EQ(c.getName(), "Ana");
-    EXPECT_EQ(repo.getAll().size(), 1u);  // only saved after save()
+    EXPECT_EQ(repo.getAll().size(), 1u);
 }
 
 TEST_F(ClientRepositoryFixture, SavesClientWithDistinctNumbers) {
@@ -122,57 +124,62 @@ TEST_F(ClientRepositoryFixture, FindsClientsByEachNumber) {
     EXPECT_FALSE(repo.findByTin("000000000").has_value());
 }
 
-// ---------- Controller (US20 flow) ----------
+// ---------- Controller (US20 flow with ClientService) ----------
 
 TEST(RegisterClientControllerTest, CreatesAndSavesClientWithoutSex) {
-    InMemoryClientRepository repo;
-    RegisterClientController controller(repo);
+    auto repo = std::make_shared<InMemoryClientRepository>();
+    auto service = std::make_shared<ClientService>(repo);
+    RegisterClientController controller(service);
 
     ASSERT_TRUE(controller.createClient("12345678", "987654321", "234567890", "1995-05-20",
                                         "912345678", "joao@email.com", "Joao Silva"));
     EXPECT_TRUE(controller.saveClient());
-    ASSERT_EQ(repo.getAll().size(), 1u);
-    EXPECT_EQ(repo.getAll()[0].getSex(), "");
+    ASSERT_EQ(repo->getAll().size(), 1u);
+    EXPECT_EQ(repo->getAll()[0].getSex(), "");
 }
 
 TEST(RegisterClientControllerTest, CreatesAndSavesClientWithSex) {
-    InMemoryClientRepository repo;
-    RegisterClientController controller(repo);
+    auto repo = std::make_shared<InMemoryClientRepository>();
+    auto service = std::make_shared<ClientService>(repo);
+    RegisterClientController controller(service);
 
     ASSERT_TRUE(controller.createClient("12345678", "987654321", "234567890", "1995-05-20",
                                         "912345678", "joao@email.com", "Joao Silva", "Male"));
     EXPECT_TRUE(controller.saveClient());
-    EXPECT_EQ(repo.getAll()[0].getSex(), "Male");
+    EXPECT_EQ(repo->getAll()[0].getSex(), "Male");
 }
 
 TEST(RegisterClientControllerTest, InvalidDataIsReportedAndNothingIsSaved) {
-    InMemoryClientRepository repo;
-    RegisterClientController controller(repo);
+    auto repo = std::make_shared<InMemoryClientRepository>();
+    auto service = std::make_shared<ClientService>(repo);
+    RegisterClientController controller(service);
 
     EXPECT_FALSE(controller.createClient("123", "987654321", "234567890", "1995-05-20",
                                          "912345678", "joao@email.com", "Joao Silva"));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveClient());
-    EXPECT_TRUE(repo.getAll().empty());
+    EXPECT_TRUE(repo->getAll().empty());
 }
 
 TEST(RegisterClientControllerTest, DuplicateNumbersAreReportedOnSave) {
-    InMemoryClientRepository repo;
-    RegisterClientController first(repo);
+    auto repo = std::make_shared<InMemoryClientRepository>();
+    auto service = std::make_shared<ClientService>(repo);
+    RegisterClientController first(service);
     ASSERT_TRUE(first.createClient("12345678", "987654321", "234567890", "1995-05-20",
                                    "912345678", "joao@email.com", "Joao Silva"));
     ASSERT_TRUE(first.saveClient());
 
-    RegisterClientController second(repo);
+    RegisterClientController second(service);
     ASSERT_TRUE(second.createClient("11111111", "987654321", "111111111", "1990-01-01",
                                     "911111111", "ana@email.com", "Ana"));
     EXPECT_FALSE(second.saveClient());
     EXPECT_NE(second.getLastError().find("NHS"), std::string::npos);
-    EXPECT_EQ(repo.getAll().size(), 1u);
+    EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
 TEST(RegisterClientControllerTest, SaveWithoutCreateFails) {
-    InMemoryClientRepository repo;
-    RegisterClientController controller(repo);
+    auto repo = std::make_shared<InMemoryClientRepository>();
+    auto service = std::make_shared<ClientService>(repo);
+    RegisterClientController controller(service);
     EXPECT_FALSE(controller.saveClient());
 }

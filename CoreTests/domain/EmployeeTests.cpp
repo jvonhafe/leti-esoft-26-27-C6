@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
+#include <memory>
 #include "../../Core/headers/domain/Employee.h"
 #include "../../Core/headers/domain/SpecialistDoctor.h"
 #include "../../Core/headers/domain/InMemoryEmployeeRepository.h"
+#include "../../Core/headers/domain/services/EmployeeService.h"
 #include "../../Core/headers/controllers/EmployeeController.h"
 
 TEST(EmployeeTest, ValidEmployeeCreation) {
@@ -19,13 +21,13 @@ TEST(EmployeeTest, InvalidNameThrowsException) {
 
 TEST(EmployeeTest, InvalidPhoneNumberThrowsException) {
     EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234", "joana@clinic.com"), std::invalid_argument);
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "9123456789", "joana@clinic.com"), std::invalid_argument); // Menos de 9 dígitos
+    EXPECT_THROW(Employee(1, "Nurse", "Joana", "9123456789", "joana@clinic.com"), std::invalid_argument);
     EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234567A", "joana@clinic.com"), std::invalid_argument);
-    EXPECT_NO_THROW(Employee(1, "Nurse", "Joana", "00441234567", "joana@clinic.com")); // Tem letras
+    EXPECT_NO_THROW(Employee(1, "Nurse", "Joana", "00441234567", "joana@clinic.com"));
 }
 
 TEST(EmployeeTest, InvalidEmailThrowsException) {
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "912345678", "joanaclinic.com"), std::invalid_argument); // Faltam @ e domínio
+    EXPECT_THROW(Employee(1, "Nurse", "Joana", "912345678", "joanaclinic.com"), std::invalid_argument);
 }
 
 // ---------- Repository as Creator ----------
@@ -34,7 +36,7 @@ TEST(EmployeeRepositoryTest, CreatesEmployeeWithGeneratedIdWithoutStoringIt) {
     InMemoryEmployeeRepository repo;
     auto emp = repo.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com");
     EXPECT_EQ(emp->getId(), 1);
-    EXPECT_TRUE(repo.getEmployees().empty());   // only stored by save()
+    EXPECT_TRUE(repo.getEmployees().empty());
 }
 
 TEST(EmployeeRepositoryTest, CreatesSpecialistDoctor) {
@@ -70,11 +72,18 @@ TEST(EmployeeRepositoryTest, FiltersEmployeesByRole) {
     EXPECT_TRUE(repo.getEmployeesByRole("Specialist Doctor").empty());
 }
 
-// ---------- Controller (US12 / US13 flow) ----------
+TEST(EmployeeRepositoryTest, ValidatesRole) {
+    InMemoryEmployeeRepository repo;
+    EXPECT_TRUE(repo.validateRole("Receptionist"));
+    EXPECT_FALSE(repo.validateRole("Janitor"));
+}
+
+// ---------- Controller (US12 / US13 flow with EmployeeService) ----------
 
 TEST(EmployeeControllerTest, CreatesAndSavesEmployee) {
-    InMemoryEmployeeRepository repo;
-    EmployeeController controller(repo);
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    auto service = std::make_shared<EmployeeService>(repo);
+    EmployeeController controller(service);
 
     ASSERT_TRUE(controller.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com"));
     EXPECT_TRUE(controller.saveEmployee());
@@ -82,8 +91,9 @@ TEST(EmployeeControllerTest, CreatesAndSavesEmployee) {
 }
 
 TEST(EmployeeControllerTest, CreatesAndSavesSpecialistDoctor) {
-    InMemoryEmployeeRepository repo;
-    EmployeeController controller(repo);
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    auto service = std::make_shared<EmployeeService>(repo);
+    EmployeeController controller(service);
 
     ASSERT_TRUE(controller.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345"));
     EXPECT_TRUE(controller.saveEmployee());
@@ -91,36 +101,33 @@ TEST(EmployeeControllerTest, CreatesAndSavesSpecialistDoctor) {
 }
 
 TEST(EmployeeControllerTest, InvalidDataIsReportedAndNothingIsSaved) {
-    InMemoryEmployeeRepository repo;
-    EmployeeController controller(repo);
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    auto service = std::make_shared<EmployeeService>(repo);
+    EmployeeController controller(service);
 
     EXPECT_FALSE(controller.createEmployee("Janitor", "Ana Costa", "912345678", "ana@clinic.com"));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveEmployee());
-    EXPECT_TRUE(repo.getEmployees().empty());
+    EXPECT_TRUE(repo->getEmployees().empty());
 }
 
 TEST(EmployeeControllerTest, DuplicateEmailIsReportedOnSave) {
-    InMemoryEmployeeRepository repo;
-    EmployeeController first(repo);
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    auto service = std::make_shared<EmployeeService>(repo);
+    EmployeeController first(service);
     ASSERT_TRUE(first.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com"));
     ASSERT_TRUE(first.saveEmployee());
 
-    EmployeeController second(repo);
+    EmployeeController second(service);
     ASSERT_TRUE(second.createEmployee("Nurse", "Joana Silva", "912345670", "ana@clinic.com"));
     EXPECT_FALSE(second.saveEmployee());
     EXPECT_FALSE(second.getLastError().empty());
 }
 
-TEST(EmployeeRepositoryTest, ValidatesRole) {
-    InMemoryEmployeeRepository repo;
-    EXPECT_TRUE(repo.validateRole("Receptionist"));
-    EXPECT_FALSE(repo.validateRole("Janitor"));
-}
-
 TEST(EmployeeControllerTest, InvalidRoleIsReportedWhenListingEmployees) {
-    InMemoryEmployeeRepository repo;
-    EmployeeController controller(repo);
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    auto service = std::make_shared<EmployeeService>(repo);
+    EmployeeController controller(service);
 
     EXPECT_TRUE(controller.getEmployeesByRole("Janitor").empty());
     EXPECT_FALSE(controller.getLastError().empty());
