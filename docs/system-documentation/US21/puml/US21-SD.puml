@@ -5,11 +5,16 @@ autonumber
 actor "Laboratory Receptionist" as Rec
 participant ":TestUI" as UI
 participant ":RegisterTestController" as CTRL
-participant ":Store" as Store
-participant "labRepo\n:LaboratoryRepository" as LabRepo
-participant "clientRepo\n:ClientRepository" as ClientRepo
-participant "ttRepo\n:TestTypeRepository" as TTRepo
-participant "testRepo\n:TestRepository" as TestRepo
+participant ":App" as App
+participant "factory\n:RepositoryFactory" as Factory
+participant "labService\n:LaboratoryService" as LabService
+participant "clientService\n:ClientService" as ClientService
+participant "ttService\n:TestTypeService" as TTService
+participant "testService\n:TestService" as TestService
+participant "labRepo\n:ILaboratoryRepository" as LabRepo
+participant "clientRepo\n:IClientRepository" as ClientRepo
+participant "ttRepo\n:ITestTypeRepository" as TTRepo
+participant "testRepo\n:ITestRepository" as TestRepo
 participant "test\n:Test" as Test
 
 activate Rec
@@ -17,14 +22,15 @@ Rec -> UI : asks to register a test for a client
 activate UI
 UI -> CTRL : getLaboratories()
 activate CTRL
-CTRL -> Store : labRepo = getLaboratoryRepository()
-activate Store
-Store --> CTRL : labRepo
-deactivate Store
-CTRL -> LabRepo : getAll()
-activate LabRepo
-LabRepo --> CTRL : laboratories
-deactivate LabRepo
+CTRL -> App : labService = getLaboratoryService()
+App -> Factory : getLaboratoryRepository()
+Factory --> App : labRepo
+CTRL -> LabService : getAll()
+activate LabService
+LabService -> LabRepo : getAll()
+LabRepo --> LabService : laboratories
+LabService --> CTRL : laboratories
+deactivate LabService
 CTRL --> UI : laboratories
 deactivate CTRL
 UI --> Rec : shows the list of registered laboratories and requests the selection
@@ -39,27 +45,29 @@ Rec -> UI : types the citizen card number
 activate UI
 UI -> CTRL : getClientByCitizenCardNumber(citizenCardNumber)
 activate CTRL
-CTRL -> Store : clientRepo = getClientRepository()
-activate Store
-Store --> CTRL : clientRepo
-deactivate Store
-CTRL -> ClientRepo : findByCitizenCardNumber(citizenCardNumber)
-activate ClientRepo
-ClientRepo --> CTRL : client
-deactivate ClientRepo
+CTRL -> App : clientService = getClientService()
+App -> Factory : getClientRepository()
+Factory --> App : clientRepo
+CTRL -> ClientService : findByCitizenCardNumber(citizenCardNumber)
+activate ClientService
+ClientService -> ClientRepo : findByCitizenCardNumber(citizenCardNumber)
+ClientRepo --> ClientService : client
+ClientService --> CTRL : client
+deactivate ClientService
 CTRL --> UI : client
 deactivate CTRL
 
 UI -> CTRL : getTestTypes()
 activate CTRL
-CTRL -> Store : ttRepo = getTestTypeRepository()
-activate Store
-Store --> CTRL : ttRepo
-deactivate Store
-CTRL -> TTRepo : getTestTypes()
-activate TTRepo
-TTRepo --> CTRL : testTypes
-deactivate TTRepo
+CTRL -> App : ttService = getTestTypeService()
+App -> Factory : getTestTypeRepository()
+Factory --> App : ttRepo
+CTRL -> TTService : getAll()
+activate TTService
+TTService -> TTRepo : getTestTypes()
+TTRepo --> TTService : testTypes
+TTService --> CTRL : testTypes
+deactivate TTService
 CTRL --> UI : testTypes
 deactivate CTRL
 UI --> Rec : shows the client and the list of test types, and requests the selection
@@ -79,15 +87,16 @@ Rec -> UI : types the test NHS code
 activate UI
 UI -> CTRL : createTest(nhsCode, client, laboratory, testType, parameters)
 activate CTRL
-CTRL -> Store : testRepo = getTestRepository()
-activate Store
-Store --> CTRL : testRepo
-deactivate Store
-CTRL -> TestRepo : createTest(nhsCode, client, laboratory, testType, parameters)
-activate TestRepo
+CTRL -> App : testService = getTestService()
+App -> Factory : getTestRepository()
+Factory --> App : testRepo
+CTRL -> TestService : createTest(nhsCode, client, laboratory, testType, parameters)
+activate TestService
+TestService -> TestRepo : createTest(nhsCode, client, laboratory, testType, parameters)
 TestRepo -> Test** : create(internalCode, nhsCode, client, laboratory, testType, parameters, registrationDate)
-TestRepo --> CTRL : test
-deactivate TestRepo
+TestRepo --> TestService : test
+TestService --> CTRL : test
+deactivate TestService
 CTRL --> UI : test
 deactivate CTRL
 UI --> Rec : shows all data and requests confirmation
@@ -97,11 +106,13 @@ Rec -> UI : confirms the data
 activate UI
 UI -> CTRL : saveTest()
 activate CTRL
-CTRL -> TestRepo : save(test)
-activate TestRepo
+CTRL -> TestService : save(test)
+activate TestService
+TestService -> TestRepo : save(test)
 TestRepo -> TestRepo : validateUniqueness(test)
-TestRepo --> CTRL : ok
-deactivate TestRepo
+TestRepo --> TestService : ok
+TestService --> CTRL : ok
+deactivate TestService
 CTRL --> UI : ok
 deactivate CTRL
 UI --> Rec : informs operation success

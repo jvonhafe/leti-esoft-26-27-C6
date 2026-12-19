@@ -2,7 +2,7 @@
 title US21 - Class Diagram
 hide circle
 skinparam classAttributeIconSize 0
-skinparam nodesep 40
+skinparam nodesep 35
 skinparam ranksep 45
 
 class TestUI {
@@ -16,12 +16,36 @@ class RegisterTestController {
     + saveTest()
 }
 
-class Store {
+class App {
     + static getInstance()
+    + getLaboratoryService()
+    + getClientService()
+    + getTestTypeService()
+    + getTestService()
+}
+
+interface RepositoryFactory {
     + getLaboratoryRepository()
     + getClientRepository()
     + getTestTypeRepository()
     + getTestRepository()
+}
+
+class LaboratoryService {
+    + getAll()
+}
+
+class ClientService {
+    + findByCitizenCardNumber(citizenCardNumber)
+}
+
+class TestTypeService {
+    + getAll()
+}
+
+class TestService {
+    + createTest(nhsCode, client, lab, testType, params)
+    + save(test)
 }
 
 interface ILaboratoryRepository {
@@ -32,7 +56,7 @@ interface IClientRepository {
     + findByCitizenCardNumber(citizenCardNumber)
 }
 
-class TestTypeRepository {
+interface ITestTypeRepository {
     + getTestTypes()
 }
 
@@ -43,15 +67,6 @@ interface ITestRepository {
 
 class InMemoryTestRepository {
     - validateUniqueness(test)
-}
-
-class ClinicalAnalysisLaboratory {
-}
-
-class Client {
-}
-
-class TestType {
 }
 
 class Test {
@@ -66,21 +81,19 @@ class Test {
 }
 
 TestUI .down.> RegisterTestController
-RegisterTestController .down.> Store
+RegisterTestController .down.> App
+App "1" -> "1" RepositoryFactory : uses
 
-Store "1" -down-> "1" ILaboratoryRepository
-Store "1" -down-> "1" IClientRepository
-Store "1" -down-> "1" TestTypeRepository
-Store "1" -down-> "1" ITestRepository
+RegisterTestController .down.> LaboratoryService
+RegisterTestController .down.> ClientService
+RegisterTestController .down.> TestTypeService
+RegisterTestController .down.> TestService
 
-ILaboratoryRepository -[hidden]right- IClientRepository
-IClientRepository -[hidden]right- TestTypeRepository
-TestTypeRepository -[hidden]right- ITestRepository
-
-ILaboratoryRepository "1" -down-> "*" ClinicalAnalysisLaboratory : stores
-IClientRepository "1" -down-> "*" Client : stores
-TestTypeRepository "1" -down-> "*" TestType : stores
-ITestRepository "1" -down-> "*" Test : stores
+LaboratoryService "1" -down-> "1" ILaboratoryRepository
+ClientService "1" -down-> "1" IClientRepository
+TestTypeService "1" -down-> "1" ITestTypeRepository
+TestService "1" -down-> "1" ITestRepository
 
 ITestRepository <|.right. InMemoryTestRepository
+ITestRepository "1" -down-> "*" Test : stores
 @enduml

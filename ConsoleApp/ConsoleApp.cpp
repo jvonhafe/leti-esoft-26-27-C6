@@ -12,7 +12,6 @@
 #include "../Core/headers/controllers/RegisterClientController.h"
 #include "../Core/headers/controllers/RegisterLaboratoryController.h"
 
-
 using namespace std;
 
 string selectEmployeeRole() {
@@ -36,6 +35,31 @@ string selectEmployeeRole() {
         cin.clear();
         cin.ignore(10000, '\n');
         cout << "Error: Invalid selection. Please choose a number between 1 and " << roles.size() << ".\n";
+    }
+}
+
+string selectClientSex() {
+    const vector<string> options = {
+        "Male",
+        "Female",
+        "Prefer not to say"
+    };
+    while (true) {
+        cout << "Select Sex (optional):" << endl;
+        for (size_t i = 0; i < options.size(); i++) {
+            cout << i + 1 << ". " << options[i] << endl;
+        }
+        cout << "0. Skip (leave blank)" << endl;
+        cout << "Option: ";
+        int choice;
+        if (cin >> choice && choice >= 0 && static_cast<size_t>(choice) <= options.size()) {
+            cin.ignore();
+            if (choice == 0) return "";
+            return options[choice - 1];
+        }
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Error: Invalid selection. Please choose a number between 0 and " << options.size() << ".\n";
     }
 }
 
@@ -289,13 +313,6 @@ void runUS14() {
     }
 
     while (true) {
-        cout << "Enter Address: ";
-        getline(cin, address);
-        try { ClinicalAnalysisLaboratory::validateAddress(address); break; }
-        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
-    }
-
-    while (true) {
         cout << "Enter Phone Number (digits only, max. 15 digits): ";
         getline(cin, phoneNumber);
         try { ClinicalAnalysisLaboratory::validatePhoneNumber(phoneNumber); break; }
@@ -373,7 +390,7 @@ void runUS21() {
     }
     ClinicalAnalysisLaboratory selectedLab = labs[labChoice - 1];
 
-    // 2. Identificar Cliente registado (por NIF / TIN)
+    // 2. Identificar Cliente registado (por Citizen Card Number)
     string citizenCard;
     cout << "\nEnter Client Citizen Card Number [Seeded demo CC: 12345678]: ";
     cin >> citizenCard;
@@ -484,19 +501,19 @@ void runUS20() {
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
     while (true) {
-        cout << "Enter Citizen Card Number (8 or 16 digits): ";
+        cout << "Enter Citizen Card Number (digits only): ";
         getline(cin, citizenCard);
         try { Client::validateCitizenCardNumber(citizenCard); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
     while (true) {
-        cout << "Enter NHS Number (9 or 10 digits): ";
+        cout << "Enter NHS Number (digits only): ";
         getline(cin, nhs);
         try { Client::validateNhsNumber(nhs); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
     while (true) {
-        cout << "Enter Tax Identification Number - TIF (9 or 10 digits): ";
+        cout << "Enter Tax Identification Number - TIF (digits only): ";
         getline(cin, tin);
         try { Client::validateTin(tin); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
@@ -508,7 +525,7 @@ void runUS20() {
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
     while (true) {
-        cout << "Enter Phone Number (9 or 11 digits): ";
+        cout << "Enter Phone Number (digits only, max. 15 digits): ";
         getline(cin, phone);
         try { Client::validatePhoneNumber(phone); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
@@ -520,13 +537,8 @@ void runUS20() {
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
 
-    // Optional field (AC20-2): press Enter to skip.
-    while (true) {
-        cout << "Enter Sex (Male/Female/Other) or press Enter to skip: ";
-        getline(cin, sex);
-        try { Client::validateSex(sex); break; }
-        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
-    }
+    // Optional field (AC20-2): selected from predefined menu.
+    sex = selectClientSex();
 
     bool created = sex.empty()
         ? controller.createClient(citizenCard, nhs, tin, birthDate, phone, email, name)
@@ -567,9 +579,10 @@ int main() {
 
     // Dados base pré-carregados para demonstração imediata da US21
     app->getLaboratoryService()->save(
-    ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"));
+        ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"));
     app->getClientService()->save(
         Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
+
     int option;
     do {
         cout << "\n=== Console UKLabsMS APP ===" << endl;
@@ -592,9 +605,8 @@ int main() {
             case 5: runUS21(); break;
             case 6: runUS20(); break;
             case 7: runUS14(); break;
-
-        case 0: cout << "Exiting..." << endl; break;
-        default: cout << "Invalid option!" << endl;
+            case 0: cout << "Exiting..." << endl; break;
+            default: cout << "Invalid option!" << endl;
         }
     } while (option != 0);
 

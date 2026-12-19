@@ -11,20 +11,20 @@ static bool isAllDigits(const std::string& s) {
 }
 
 void Client::validateCitizenCardNumber(const std::string& cc) {
-    if ((cc.length() != 16 && cc.length() != 8) || !isAllDigits(cc)) {
-        throw std::invalid_argument("Citizen Card Number must have 8 or 16 digits.");
+    if (cc.empty() || !isAllDigits(cc)) {
+        throw std::invalid_argument("Citizen Card Number is mandatory and must contain only digits.");
     }
 }
 
 void Client::validateNhsNumber(const std::string& nhs) {
-    if ((nhs.length() != 10 && nhs.length() != 9) || !isAllDigits(nhs)) {
-        throw std::invalid_argument("NHS Number must have 9 or 10 digits.");
+    if (nhs.empty() || !isAllDigits(nhs)) {
+        throw std::invalid_argument("NHS Number is mandatory and must contain only digits.");
     }
 }
 
 void Client::validateTin(const std::string& tin) {
-    if ((tin.length() != 10 && tin.length() != 9) || !isAllDigits(tin)) {
-        throw std::invalid_argument("TIN must have 9 or 10 digits.");
+    if (tin.empty() || !isAllDigits(tin)) {
+        throw std::invalid_argument("TIN is mandatory and must contain only digits.");
     }
 }
 
@@ -69,14 +69,14 @@ void Client::validateBirthDate(const std::string& birthDate) {
 }
 
 void Client::validateSex(const std::string& sex) {
-    if (!sex.empty() && sex != "Male" && sex != "Female" && sex != "Other") {
-        throw std::invalid_argument("Sex, when provided, must be Male, Female, or Other.");
+    if (!sex.empty() && sex != "Male" && sex != "Female" && sex != "Prefer not to say") {
+        throw std::invalid_argument("Sex, when provided, must be Male, Female, or Prefer not to say.");
     }
 }
 
 void Client::validatePhoneNumber(const std::string& phone) {
-    if ((phone.length() != 11 && phone.length() != 9) || !isAllDigits(phone)) {
-        throw std::invalid_argument("Phone number must have 9 or 11 digits.");
+    if (phone.empty() || phone.length() > 15 || !isAllDigits(phone)) {
+        throw std::invalid_argument("Phone number is mandatory, must contain only digits, and have at most 15 digits.");
     }
 }
 

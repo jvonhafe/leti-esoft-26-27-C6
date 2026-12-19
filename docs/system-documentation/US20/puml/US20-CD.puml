@@ -12,14 +12,26 @@ class RegisterClientController {
     + saveClient()
 }
 
-class Store {
+class App {
     + static getInstance()
+    + getClientService()
+}
+
+interface RepositoryFactory {
     + getClientRepository()
 }
 
+class ClientService {
+    + create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    + create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    + save(client)
+    + findByTin(tif)
+    + findByNhsNumber(nhsNumber)
+    + findByCitizenCardNumber(citizenCardNumber)
+    + getAll()
+}
+
 interface IClientRepository {
-    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
-    + createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
     + save(client)
     + findByTin(tif)
     + findByNhsNumber(nhsNumber)
@@ -45,9 +57,11 @@ class Client {
 }
 
 ClientUI .down.> RegisterClientController
-RegisterClientController .down.> Store
-RegisterClientController .down.> IClientRepository
-Store "1" -> "1" IClientRepository : holds
+RegisterClientController .down.> App
+RegisterClientController .down.> ClientService
+App "1" -> "1" RepositoryFactory : uses
+App "1" -> "1" ClientService : holds
+ClientService "1" -> "1" IClientRepository : delegates to
 InMemoryClientRepository .up.|> IClientRepository
 IClientRepository "1" -> "*" Client : stores
 @enduml

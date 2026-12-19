@@ -5,8 +5,10 @@ autonumber
 actor "Laboratory Receptionist" as Rec
 participant ":ClientUI" as UI
 participant ":RegisterClientController" as CTRL
-participant ":Store" as Store
-participant "clientRepo\n:ClientRepository" as ClientRepo
+participant ":App" as App
+participant "factory\n:RepositoryFactory" as Factory
+participant "clientService\n:ClientService" as Service
+participant "clientRepo\n:IClientRepository" as ClientRepo
 participant "client\n:Client" as ClientWithSex
 participant "client\n:Client" as ClientNoSex
 
@@ -20,7 +22,7 @@ Rec -> UI : types requested data
 activate UI
 
 alt receptionist provides the sex
-    UI --> Rec : requests sex (Male, Female, Other)
+    UI --> Rec : shows menu (Male, Female, Prefer not to say)
     deactivate UI
 
     Rec -> UI : selects sex
@@ -28,29 +30,33 @@ alt receptionist provides the sex
 
     UI -> CTRL : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
     activate CTRL
-    CTRL -> Store : clientRepo = getClientRepository()
-    activate Store
-    Store --> CTRL : clientRepo
-    deactivate Store
-    CTRL -> ClientRepo : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
-    activate ClientRepo
-    ClientRepo -> ClientWithSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
-    ClientRepo --> CTRL : client
-    deactivate ClientRepo
+    CTRL -> App : clientService = getClientService()
+    activate App
+    App -> Factory : getClientRepository()
+    Factory --> App : clientRepo
+    App --> CTRL : clientService
+    deactivate App
+    CTRL -> Service : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    activate Service
+    Service -> ClientWithSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name, sex)
+    Service --> CTRL : client
+    deactivate Service
     CTRL --> UI : client
     deactivate CTRL
 else sex is not provided
     UI -> CTRL : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
     activate CTRL
-    CTRL -> Store : clientRepo = getClientRepository()
-    activate Store
-    Store --> CTRL : clientRepo
-    deactivate Store
-    CTRL -> ClientRepo : createClient(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
-    activate ClientRepo
-    ClientRepo -> ClientNoSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
-    ClientRepo --> CTRL : client
-    deactivate ClientRepo
+    CTRL -> App : clientService = getClientService()
+    activate App
+    App -> Factory : getClientRepository()
+    Factory --> App : clientRepo
+    App --> CTRL : clientService
+    deactivate App
+    CTRL -> Service : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    activate Service
+    Service -> ClientNoSex** : create(citizenCardNumber, nhsNumber, tif, birthDate, phoneNumber, email, name)
+    Service --> CTRL : client
+    deactivate Service
     CTRL --> UI : client
     deactivate CTRL
 end
@@ -62,11 +68,15 @@ Rec -> UI : confirms the data
 activate UI
 UI -> CTRL : saveClient()
 activate CTRL
-CTRL -> ClientRepo : save(client)
+CTRL -> Service : save(client)
+activate Service
+Service -> ClientRepo : save(client)
 activate ClientRepo
 ClientRepo -> ClientRepo : validateUniqueness(client)
-ClientRepo --> CTRL : ok
+ClientRepo --> Service : ok
 deactivate ClientRepo
+Service --> CTRL : ok
+deactivate Service
 CTRL --> UI : ok
 deactivate CTRL
 UI --> Rec : informs operation success

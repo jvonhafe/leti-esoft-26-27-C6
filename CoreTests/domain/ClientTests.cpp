@@ -19,11 +19,13 @@ TEST(ClientTest, SexIsOptional) {
     EXPECT_EQ(client.getSex(), "");
 }
 
-TEST(ClientTest, SexWhenProvidedMustBeMaleFemaleOrOther) {
+TEST(ClientTest, SexWhenProvidedMustBeMaleFemaleOrPreferNotToSay) {
+    EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20",
+                        "912345678", "joao@email.com", "Joao Silva", "Other"), std::invalid_argument);
     EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20",
                         "912345678", "joao@email.com", "Joao Silva", "Robot"), std::invalid_argument);
     EXPECT_NO_THROW(Client("12345678", "987654321", "234567890", "1995-05-20",
-                           "912345678", "joao@email.com", "Joao Silva", "Other"));
+                           "912345678", "joao@email.com", "Joao Silva", "Prefer not to say"));
 }
 
 // AC20-2: all the other fields are mandatory.
@@ -38,17 +40,18 @@ TEST(ClientTest, MandatoryFieldsCannotBeEmpty) {
     EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "a@b.com", "   "), std::invalid_argument);
 }
 
-TEST(ClientTest, IdentificationNumbersMustBeDigitsWithValidLength) {
-    EXPECT_THROW(Client("1234567", "987654321", "234567890", "1995-05-20", "912345678", "a@b.com", "Joao"), std::invalid_argument);
+TEST(ClientTest, IdentificationNumbersMustContainOnlyDigitsWithoutFixedLength) {
+    EXPECT_NO_THROW(Client("123", "9876543", "234567890123", "1995-05-20", "912345678", "a@b.com", "Joao"));
     EXPECT_THROW(Client("1234567A", "987654321", "234567890", "1995-05-20", "912345678", "a@b.com", "Joao"), std::invalid_argument);
-    EXPECT_THROW(Client("12345678", "98765432", "234567890", "1995-05-20", "912345678", "a@b.com", "Joao"), std::invalid_argument);
+    EXPECT_THROW(Client("12345678", "98765432X", "234567890", "1995-05-20", "912345678", "a@b.com", "Joao"), std::invalid_argument);
     EXPECT_THROW(Client("12345678", "987654321", "23456789X", "1995-05-20", "912345678", "a@b.com", "Joao"), std::invalid_argument);
 }
 
-TEST(ClientTest, PhoneNumberMustHaveNineOrElevenDigits) {
-    EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "91234", "a@b.com", "Joao"), std::invalid_argument);
+TEST(ClientTest, PhoneNumberMustContainOnlyDigitsUpToFifteenDigits) {
+    EXPECT_NO_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "91234", "a@b.com", "Joao"));
+    EXPECT_NO_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "123456789012345", "a@b.com", "Joao"));
+    EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "1234567890123456", "a@b.com", "Joao"), std::invalid_argument);
     EXPECT_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "91234567A", "a@b.com", "Joao"), std::invalid_argument);
-    EXPECT_NO_THROW(Client("12345678", "987654321", "234567890", "1995-05-20", "00351912345", "a@b.com", "Joao"));
 }
 
 TEST(ClientTest, EmailMustBeWellFormed) {
@@ -155,7 +158,7 @@ TEST(RegisterClientControllerTest, InvalidDataIsReportedAndNothingIsSaved) {
     auto service = std::make_shared<ClientService>(repo);
     RegisterClientController controller(service);
 
-    EXPECT_FALSE(controller.createClient("123", "987654321", "234567890", "1995-05-20",
+    EXPECT_FALSE(controller.createClient("123A", "987654321", "234567890", "1995-05-20",
                                          "912345678", "joao@email.com", "Joao Silva"));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveClient());
