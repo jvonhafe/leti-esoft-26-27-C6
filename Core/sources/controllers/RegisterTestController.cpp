@@ -59,7 +59,7 @@ bool RegisterTestController::createTest(const std::string& nhsCode,
     }
 
     try {
-        // The Test is created by the repository (Creator), not by the controller.
+        // The Test is created by the service (Creator), not by the controller.
         currentTest = testService->create(nhsCode, client, laboratory, testType, selectedParameters);
         return true;
     } catch (const std::exception& e) {

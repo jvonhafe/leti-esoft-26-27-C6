@@ -11,17 +11,6 @@ private:
     bool validateUniqueness(const Parameter& parameter) const;
 
 public:
-    Parameter createParameter(const std::string& code,
-                              const std::string& name,
-                              const std::string& description,
-                              const std::string& metric,
-                              double minimumReferenceValue,
-                              double maximumReferenceValue) const override;
-    Parameter createParameter(const std::string& code,
-                              const std::string& name,
-                              const std::string& description,
-                              const std::string& metric) const override;
-
     bool save(const Parameter& parameter) override;
     bool existsByCode(const std::string& code) const override;
     std::vector<Parameter> getParameters() const override;

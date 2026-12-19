@@ -54,19 +54,22 @@ TEST(TestTypeRepositoryTest, CannotSaveWithDuplicateCodes) {
     EXPECT_FALSE(repo.save(duplicateNHS));
 }
 
-// ---------- Repository as Creator ----------
+// ---------- Service as Creator ----------
 
-TEST_F(TestTypeFixture, RepositoryCreatesTestTypeWithoutStoringIt) {
-    InMemoryTestTypeRepository repo;
-    TestType t = repo.createTestType("1234", "NHS12", "Blood Test", validParams);
+TEST_F(TestTypeFixture, ServiceCreatesTestTypeWithoutStoringIt) {
+    auto repo = std::make_shared<InMemoryTestTypeRepository>();
+    TestTypeService service(repo);
+    TestType t = service.create("1234", "NHS12", "Blood Test", validParams);
     EXPECT_EQ(t.getDescription(), "Blood Test");
-    EXPECT_TRUE(repo.getTestTypes().empty());
+    EXPECT_TRUE(repo->getTestTypes().empty());
 }
 
-TEST_F(TestTypeFixture, RepositoryCreateThrowsWhenDataIsInvalid) {
-    InMemoryTestTypeRepository repo;
-    EXPECT_THROW(repo.createTestType("12", "NHS12", "Blood Test", validParams), std::invalid_argument);
+TEST_F(TestTypeFixture, ServiceCreateThrowsWhenDataIsInvalid) {
+    auto repo = std::make_shared<InMemoryTestTypeRepository>();
+    TestTypeService service(repo);
+    EXPECT_THROW(service.create("12", "NHS12", "Blood Test", validParams), std::invalid_argument);
 }
+
 
 // ---------- Controller (US10 flow with TestTypeService + ParameterService) ----------
 

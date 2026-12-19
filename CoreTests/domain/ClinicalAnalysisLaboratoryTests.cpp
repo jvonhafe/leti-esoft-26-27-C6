@@ -58,37 +58,39 @@ TEST(ClinicalAnalysisLaboratoryTest, InvalidTinThrowsException) {
 
 class LaboratoryRepositoryFixture : public ::testing::Test {
 protected:
-    InMemoryLaboratoryRepository repo;
+    std::shared_ptr<InMemoryLaboratoryRepository> repo = std::make_shared<InMemoryLaboratoryRepository>();
+    LaboratoryService service{repo};
     Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0};
     TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
 
     void SetUp() override {
-        ASSERT_TRUE(repo.save(repo.createLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                                    "221234567", "501234567", {sampleTestType})));
+        ASSERT_TRUE(repo->save(ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
+                                                          "221234567", "501234567", {sampleTestType})));
     }
 };
 
 TEST_F(LaboratoryRepositoryFixture, CreatesLaboratoryWithoutStoringIt) {
-    ClinicalAnalysisLaboratory lab = repo.createLaboratory("LAB02", "Lisbon Lab", "Av. Liberdade 10",
-                                                           "211234567", "509876543", {sampleTestType});
+    ClinicalAnalysisLaboratory lab = service.create("LAB02", "Lisbon Lab", "Av. Liberdade 10",
+                                                    "211234567", "509876543", {sampleTestType});
     EXPECT_EQ(lab.getCode(), "LAB02");
-    EXPECT_EQ(repo.getAll().size(), 1u);
+    EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
 TEST_F(LaboratoryRepositoryFixture, SavesLaboratoryWithUniqueCode) {
-    ClinicalAnalysisLaboratory lab = repo.createLaboratory("LAB02", "Lisbon Lab", "Av. Liberdade 10",
-                                                           "211234567", "509876543", {sampleTestType});
-    EXPECT_TRUE(repo.save(lab));
-    EXPECT_EQ(repo.getAll().size(), 2u);
-    EXPECT_TRUE(repo.findByCode("LAB02").has_value());
+    ClinicalAnalysisLaboratory lab("LAB02", "Lisbon Lab", "Av. Liberdade 10",
+                                   "211234567", "509876543", {sampleTestType});
+    EXPECT_TRUE(repo->save(lab));
+    EXPECT_EQ(repo->getAll().size(), 2u);
+    EXPECT_TRUE(repo->findByCode("LAB02").has_value());
 }
 
 TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateCode) {
-    ClinicalAnalysisLaboratory duplicateLab = repo.createLaboratory("LAB01", "Duplicate Lab", "Rua B 20",
-                                                                    "211234567", "509876543", {sampleTestType});
-    EXPECT_FALSE(repo.save(duplicateLab));
-    EXPECT_EQ(repo.getAll().size(), 1u);
+    ClinicalAnalysisLaboratory duplicateLab("LAB01", "Duplicate Lab", "Rua B 20",
+                                            "211234567", "509876543", {sampleTestType});
+    EXPECT_FALSE(repo->save(duplicateLab));
+    EXPECT_EQ(repo->getAll().size(), 1u);
 }
+
 
 // Controller US14 (with Services)
 

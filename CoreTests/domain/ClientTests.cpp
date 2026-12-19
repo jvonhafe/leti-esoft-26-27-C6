@@ -76,52 +76,53 @@ TEST(ClientTest, BirthDateMustBeARealDateInAcceptedFormats) {
 
 class ClientRepositoryFixture : public ::testing::Test {
 protected:
-    InMemoryClientRepository repo;
+    std::shared_ptr<InMemoryClientRepository> repo = std::make_shared<InMemoryClientRepository>();
+    ClientService service{repo};
 
     void SetUp() override {
-        ASSERT_TRUE(repo.save(repo.createClient("12345678", "987654321", "234567890", "1995-05-20",
-                                                "912345678", "joao@email.com", "Joao Silva", "Male")));
+        ASSERT_TRUE(repo->save(Client("12345678", "987654321", "234567890", "1995-05-20",
+                                      "912345678", "joao@email.com", "Joao Silva", "Male")));
     }
 };
 
 TEST_F(ClientRepositoryFixture, CreatesClientWithoutStoringIt) {
-    Client c = repo.createClient("11111111", "111111111", "111111111", "1990-01-01",
-                                 "911111111", "ana@email.com", "Ana");
+    Client c = service.create("11111111", "111111111", "111111111", "1990-01-01",
+                              "911111111", "ana@email.com", "Ana");
     EXPECT_EQ(c.getName(), "Ana");
-    EXPECT_EQ(repo.getAll().size(), 1u);
+    EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
 TEST_F(ClientRepositoryFixture, SavesClientWithDistinctNumbers) {
-    Client c = repo.createClient("11111111", "111111111", "111111111", "1990-01-01",
-                                 "911111111", "ana@email.com", "Ana");
-    EXPECT_TRUE(repo.save(c));
-    EXPECT_EQ(repo.getAll().size(), 2u);
+    Client c("11111111", "111111111", "111111111", "1990-01-01",
+             "911111111", "ana@email.com", "Ana");
+    EXPECT_TRUE(repo->save(c));
+    EXPECT_EQ(repo->getAll().size(), 2u);
 }
 
 TEST_F(ClientRepositoryFixture, RejectsDuplicateCitizenCardNumber) {
-    Client c = repo.createClient("12345678", "111111111", "111111111", "1990-01-01",
-                                 "911111111", "ana@email.com", "Ana");
-    EXPECT_FALSE(repo.save(c));
-    EXPECT_EQ(repo.getAll().size(), 1u);
+    Client c("12345678", "111111111", "111111111", "1990-01-01",
+             "911111111", "ana@email.com", "Ana");
+    EXPECT_FALSE(repo->save(c));
+    EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
 TEST_F(ClientRepositoryFixture, RejectsDuplicateNhsNumber) {
-    Client c = repo.createClient("11111111", "987654321", "111111111", "1990-01-01",
-                                 "911111111", "ana@email.com", "Ana");
-    EXPECT_FALSE(repo.save(c));
+    Client c("11111111", "987654321", "111111111", "1990-01-01",
+             "911111111", "ana@email.com", "Ana");
+    EXPECT_FALSE(repo->save(c));
 }
 
 TEST_F(ClientRepositoryFixture, RejectsDuplicateTin) {
-    Client c = repo.createClient("11111111", "111111111", "234567890", "1990-01-01",
-                                 "911111111", "ana@email.com", "Ana");
-    EXPECT_FALSE(repo.save(c));
+    Client c("11111111", "111111111", "234567890", "1990-01-01",
+             "911111111", "ana@email.com", "Ana");
+    EXPECT_FALSE(repo->save(c));
 }
 
 TEST_F(ClientRepositoryFixture, FindsClientsByEachNumber) {
-    EXPECT_TRUE(repo.findByCitizenCardNumber("12345678").has_value());
-    EXPECT_TRUE(repo.findByNhsNumber("987654321").has_value());
-    EXPECT_TRUE(repo.findByTin("234567890").has_value());
-    EXPECT_FALSE(repo.findByTin("000000000").has_value());
+    EXPECT_TRUE(repo->findByCitizenCardNumber("12345678").has_value());
+    EXPECT_TRUE(repo->findByNhsNumber("987654321").has_value());
+    EXPECT_TRUE(repo->findByTin("234567890").has_value());
+    EXPECT_FALSE(repo->findByTin("000000000").has_value());
 }
 
 // ---------- Controller (US20 flow with ClientService) ----------

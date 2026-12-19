@@ -1,7 +1,5 @@
 project(CoreTests)
 add_subdirectory(lib)
-include_directories(${gtest_SOURCE_DIR}/include ${gtest_SOURCE_DIR})
-include_directories(${gmock_SOURCE_DIR}/include ${gmock_SOURCE_DIR})
 
 add_executable(CoreTests
         domain/shared/StringUtilsTests.cpp
@@ -11,8 +9,13 @@ add_executable(CoreTests
         domain/TestTests.cpp
         domain/ClientTests.cpp
         domain/ClinicalAnalysisLaboratoryTests.cpp
+        mocks/MockLaboratoryRepository.h
         services/LaboratoryServiceTests.cpp
 )
 
-target_link_libraries(CoreTests Core)
-target_link_libraries(CoreTests gtest gtest_main gmock)
+target_include_directories(CoreTests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/lib/googletest/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/lib/googlemock/include
+)
+
+target_link_libraries(CoreTests Core gmock gtest gtest_main)

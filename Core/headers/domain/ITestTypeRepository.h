@@ -10,12 +10,6 @@ class ITestTypeRepository {
 public:
     virtual ~ITestTypeRepository() = default;
 
-    // Creator (GRASP): the repository creates the TestType objects it will store.
-    virtual TestType createTestType(const std::string& internalCode,
-                                    const std::string& nhsCode,
-                                    const std::string& description,
-                                    const std::vector<Parameter>& parameters) const = 0;
-
     // Returns false (and stores nothing) if the Internal Code or the NHS Code already exist.
     virtual bool save(const TestType& testType) = 0;
 

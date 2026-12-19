@@ -30,52 +30,49 @@ TEST(EmployeeTest, InvalidEmailThrowsException) {
     EXPECT_THROW(Employee(1, "Nurse", "Joana", "912345678", "joanaclinic.com"), std::invalid_argument);
 }
 
-// ---------- Repository as Creator ----------
+// ---------- Service as Creator & Repository ----------
 
 TEST(EmployeeRepositoryTest, CreatesEmployeeWithGeneratedIdWithoutStoringIt) {
-    InMemoryEmployeeRepository repo;
-    auto emp = repo.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com");
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    EmployeeService service(repo);
+    auto emp = service.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com");
     EXPECT_EQ(emp->getId(), 1);
-    EXPECT_TRUE(repo.getEmployees().empty());
+    EXPECT_TRUE(repo->getEmployees().empty());
 }
 
 TEST(EmployeeRepositoryTest, CreatesSpecialistDoctor) {
-    InMemoryEmployeeRepository repo;
-    auto emp = repo.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345");
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    EmployeeService service(repo);
+    auto emp = service.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345");
     auto doctor = std::dynamic_pointer_cast<SpecialistDoctor>(emp);
     ASSERT_NE(doctor, nullptr);
     EXPECT_EQ(doctor->getDoctorIndexNumber(), "DOC12345");
 }
 
 TEST(EmployeeRepositoryTest, IdsAreSequential) {
-    InMemoryEmployeeRepository repo;
-    ASSERT_TRUE(repo.save(repo.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
-    auto second = repo.createEmployee("Nurse", "Joana Silva", "912345670", "joana@clinic.com");
+    auto repo = std::make_shared<InMemoryEmployeeRepository>();
+    EmployeeService service(repo);
+    ASSERT_TRUE(service.save(service.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
+    auto second = service.createEmployee("Nurse", "Joana Silva", "912345670", "joana@clinic.com");
     EXPECT_EQ(second->getId(), 2);
 }
 
 TEST(EmployeeRepositoryTest, RejectsDuplicatePhoneOrEmail) {
     InMemoryEmployeeRepository repo;
-    ASSERT_TRUE(repo.save(repo.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
+    ASSERT_TRUE(repo.save(std::make_shared<Employee>(1, "Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
 
-    EXPECT_FALSE(repo.save(repo.createEmployee("Nurse", "Joana Silva", "912345678", "other@clinic.com")));
-    EXPECT_FALSE(repo.save(repo.createEmployee("Nurse", "Joana Silva", "912345670", "ana@clinic.com")));
+    EXPECT_FALSE(repo.save(std::make_shared<Employee>(2, "Nurse", "Joana Silva", "912345678", "other@clinic.com")));
+    EXPECT_FALSE(repo.save(std::make_shared<Employee>(3, "Nurse", "Joana Silva", "912345670", "ana@clinic.com")));
     EXPECT_EQ(repo.getEmployees().size(), 1u);
 }
 
 TEST(EmployeeRepositoryTest, FiltersEmployeesByRole) {
     InMemoryEmployeeRepository repo;
-    ASSERT_TRUE(repo.save(repo.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
-    ASSERT_TRUE(repo.save(repo.createEmployee("Nurse", "Joana Silva", "912345670", "joana@clinic.com")));
+    ASSERT_TRUE(repo.save(std::make_shared<Employee>(1, "Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
+    ASSERT_TRUE(repo.save(std::make_shared<Employee>(2, "Nurse", "Joana Silva", "912345670", "joana@clinic.com")));
 
     EXPECT_EQ(repo.getEmployeesByRole("Nurse").size(), 1u);
     EXPECT_TRUE(repo.getEmployeesByRole("Specialist Doctor").empty());
-}
-
-TEST(EmployeeRepositoryTest, ValidatesRole) {
-    InMemoryEmployeeRepository repo;
-    EXPECT_TRUE(repo.validateRole("Receptionist"));
-    EXPECT_FALSE(repo.validateRole("Janitor"));
 }
 
 // ---------- Controller (US12 / US13 flow with EmployeeService) ----------

@@ -1,26 +1,5 @@
 #include "../../headers/domain/InMemoryClientRepository.h"
 
-Client InMemoryClientRepository::createClient(const std::string& citizenCardNumber,
-                                              const std::string& nhsNumber,
-                                              const std::string& tin,
-                                              const std::string& birthDate,
-                                              const std::string& phoneNumber,
-                                              const std::string& email,
-                                              const std::string& name) const {
-    return Client(citizenCardNumber, nhsNumber, tin, birthDate, phoneNumber, email, name);
-}
-
-Client InMemoryClientRepository::createClient(const std::string& citizenCardNumber,
-                                              const std::string& nhsNumber,
-                                              const std::string& tin,
-                                              const std::string& birthDate,
-                                              const std::string& phoneNumber,
-                                              const std::string& email,
-                                              const std::string& name,
-                                              const std::string& sex) const {
-    return Client(citizenCardNumber, nhsNumber, tin, birthDate, phoneNumber, email, name, sex);
-}
-
 bool InMemoryClientRepository::validateUniqueness(const Client& client) const {
     return !existsByCitizenCardNumber(client.getCitizenCardNumber()) &&
            !existsByNhsNumber(client.getNhsNumber()) &&

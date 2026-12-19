@@ -13,19 +13,6 @@ class IEmployeeRepository {
 public:
     virtual ~IEmployeeRepository() = default;
 
-    // Creator (GRASP): the repository creates the Employee objects it will store
-    // (and generates their id). Variant for any role ...
-    virtual std::shared_ptr<Employee> createEmployee(const std::string& role,
-                                                     const std::string& name,
-                                                     const std::string& phoneNumber,
-                                                     const std::string& email) const = 0;
-    // ... and variant for the Specialist Doctor (extra doctor index number).
-    virtual std::shared_ptr<Employee> createSpecialistDoctor(const std::string& role,
-                                                             const std::string& name,
-                                                             const std::string& phoneNumber,
-                                                             const std::string& email,
-                                                             const std::string& doctorIndexNumber) const = 0;
-
     // Returns false (and stores nothing) if the phone number or the e-mail are already used.
     virtual bool save(const std::shared_ptr<Employee>& employee) = 0;
 

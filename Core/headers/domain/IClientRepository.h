@@ -12,24 +12,6 @@ class IClientRepository {
 public:
     virtual ~IClientRepository() = default;
 
-    // Creator (GRASP): the repository creates the Client objects it will store (US20).
-    // Variant without the optional Sex field (AC20-2) and variant with it.
-    virtual Client createClient(const std::string& citizenCardNumber,
-                                const std::string& nhsNumber,
-                                const std::string& tin,
-                                const std::string& birthDate,
-                                const std::string& phoneNumber,
-                                const std::string& email,
-                                const std::string& name) const = 0;
-    virtual Client createClient(const std::string& citizenCardNumber,
-                                const std::string& nhsNumber,
-                                const std::string& tin,
-                                const std::string& birthDate,
-                                const std::string& phoneNumber,
-                                const std::string& email,
-                                const std::string& name,
-                                const std::string& sex) const = 0;
-
     // Returns false (and stores nothing) if the Citizen Card, NHS or TIN number
     // is already used by a registered client (AC20-1).
     virtual bool save(const Client& client) = 0;

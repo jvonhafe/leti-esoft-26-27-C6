@@ -11,11 +11,6 @@ private:
     bool validateUniqueness(const TestType& testType) const;
 
 public:
-    TestType createTestType(const std::string& internalCode,
-                            const std::string& nhsCode,
-                            const std::string& description,
-                            const std::vector<Parameter>& parameters) const override;
-
     bool save(const TestType& testType) override;
     bool existsByInternalCode(const std::string& internalCode) const override;
     bool existsByNhsCode(const std::string& nhsCode) const override;

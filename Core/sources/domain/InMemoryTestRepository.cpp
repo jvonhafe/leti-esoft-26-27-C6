@@ -2,17 +2,6 @@
 #include <cstdio>
 #include <ctime>
 
-Test InMemoryTestRepository::createTest(const std::string& nhsCode,
-                                        const Client& client,
-                                        const ClinicalAnalysisLaboratory& laboratory,
-                                        const TestType& testType,
-                                        const std::vector<Parameter>& parameters) const {
-    std::time_t now = std::time(nullptr);
-    char dateBuf[20];
-    std::strftime(dateBuf, sizeof(dateBuf), "%Y-%m-%d %H:%M", std::localtime(&now));
-    return Test(generateNextCode(), nhsCode, client, laboratory, testType, parameters, dateBuf);
-}
-
 bool InMemoryTestRepository::save(const Test& test) {
     if (existsByCode(test.getInternalCode()) || existsByNhsCode(test.getNhsCode())) {
         return false;

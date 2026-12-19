@@ -8,7 +8,7 @@
 #include "../domain/services/ParameterService.h"
 
 // US11 - Register a parameter.
-// The controller only coordinates the use case: the Parameter is created by the repository (Creator).
+// The controller only coordinates the use case: the Parameter is created by the service (Creator).
 class ParameterController {
 private:
     std::shared_ptr<ParameterService> service;

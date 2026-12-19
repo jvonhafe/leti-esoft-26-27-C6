@@ -10,7 +10,7 @@
 #include "../domain/services/ParameterService.h"
 
 // US10 - Register a test type.
-// The controller only coordinates the use case: the TestType is created by the repository (Creator).
+// The controller only coordinates the use case: the TestType is created by the service (Creator).
 class TestTypeController {
 private:
     std::shared_ptr<TestTypeService> testTypeService;

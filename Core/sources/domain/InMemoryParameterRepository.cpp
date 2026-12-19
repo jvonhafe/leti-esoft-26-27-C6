@@ -1,21 +1,5 @@
 #include "../../headers/domain/InMemoryParameterRepository.h"
 
-Parameter InMemoryParameterRepository::createParameter(const std::string& code,
-                                                       const std::string& name,
-                                                       const std::string& description,
-                                                       const std::string& metric,
-                                                       double minimumReferenceValue,
-                                                       double maximumReferenceValue) const {
-    return Parameter(code, name, description, metric, true, minimumReferenceValue, maximumReferenceValue);
-}
-
-Parameter InMemoryParameterRepository::createParameter(const std::string& code,
-                                                       const std::string& name,
-                                                       const std::string& description,
-                                                       const std::string& metric) const {
-    return Parameter(code, name, description, metric, false);
-}
-
 bool InMemoryParameterRepository::validateUniqueness(const Parameter& parameter) const {
     return !existsByCode(parameter.getCode());
 }

@@ -49,26 +49,30 @@ TEST(ParameterTest, NumericMetricRequiresMinimumLessThanMaximum) {
     EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 4.0), std::invalid_argument);
 }
 
-// ---------- Repository as Creator ----------
+// ---------- Service as Creator ----------
 
-TEST(ParameterRepositoryTest, CreatesNumericParameterWithoutStoringIt) {
-    InMemoryParameterRepository repo;
-    Parameter p = repo.createParameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5);
+TEST(ParameterServiceTest, CreatesNumericParameterWithoutStoringIt) {
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    ParameterService service(repo);
+    Parameter p = service.create("P0001", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5);
     EXPECT_TRUE(p.getIsNumericMetric());
     EXPECT_EQ(p.getMinimumReferenceValue(), 4.0);
-    EXPECT_TRUE(repo.getParameters().empty());
+    EXPECT_TRUE(repo->getParameters().empty());
 }
 
-TEST(ParameterRepositoryTest, CreatesNonNumericParameter) {
-    InMemoryParameterRepository repo;
-    Parameter p = repo.createParameter("P0002", "Covid Result", "Covid-19 test result", "pos/neg");
+TEST(ParameterServiceTest, CreatesNonNumericParameter) {
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    ParameterService service(repo);
+    Parameter p = service.create("P0002", "Covid Result", "Covid-19 test result", "pos/neg");
     EXPECT_FALSE(p.getIsNumericMetric());
 }
 
-TEST(ParameterRepositoryTest, CreateThrowsWhenDataIsInvalid) {
-    InMemoryParameterRepository repo;
-    EXPECT_THROW(repo.createParameter("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5), std::invalid_argument);
+TEST(ParameterServiceTest, CreateThrowsWhenDataIsInvalid) {
+    auto repo = std::make_shared<InMemoryParameterRepository>();
+    ParameterService service(repo);
+    EXPECT_THROW(service.create("P1", "RBC", "Red Blood Cells", "10^6/uL", 4.0, 5.5), std::invalid_argument);
 }
+
 
 // ---------- Controller (US11 flow with ParameterService) ----------
 

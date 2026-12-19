@@ -169,9 +169,9 @@ TEST_F(TestUS21Fixture, ParameterOutsideTestTypeThrowsException) {
     );
 }
 
-// 13. O repositório cria o teste (Creator) mas só o guarda em save()
-TEST_F(TestUS21Fixture, RepositoryCreatesTestWithoutStoringIt) {
-    ::Test t = testRepo->createTest("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
+// 13. O serviço cria o teste (Creator) mas só o repositório o guarda em save()
+TEST_F(TestUS21Fixture, ServiceCreatesTestWithoutStoringIt) {
+    ::Test t = testService->create("NHS123456789", sampleClient, sampleLab, sampleTestType, {sampleParam});
     EXPECT_EQ(t.getInternalCode(), "000000000001");
     EXPECT_FALSE(t.getRegistrationDate().empty());
     EXPECT_TRUE(testRepo->getAll().empty());

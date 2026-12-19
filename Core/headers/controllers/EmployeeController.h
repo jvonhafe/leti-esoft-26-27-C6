@@ -8,7 +8,7 @@
 #include "../domain/SpecialistDoctor.h"
 
 // US12 (register an employee) and US13 (view employees by role).
-// The controller only coordinates the use cases: the Employee is created by the repository (Creator).
+// The controller only coordinates the use cases: the Employee is created by the service (Creator).
 class EmployeeController {
 private:
     std::shared_ptr<EmployeeService> service;
