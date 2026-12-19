@@ -12,6 +12,8 @@ private:
 public:
     bool save(const ClinicalAnalysisLaboratory& lab) override;
     bool existsByCode(const std::string& code) const override;
+    bool existsByPhoneNumber(const std::string& phoneNumber) const override;
+    bool existsByEmailAddress(const std::string& emailAddress) const override;
     std::optional<ClinicalAnalysisLaboratory> findByCode(const std::string& code) const override;
     std::vector<ClinicalAnalysisLaboratory> getAll() const override;
 };

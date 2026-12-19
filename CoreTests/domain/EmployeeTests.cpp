@@ -7,8 +7,8 @@
 #include "../../Core/headers/controllers/EmployeeController.h"
 
 TEST(EmployeeTest, ValidEmployeeCreation) {
-    EXPECT_NO_THROW(Employee(1, "Nurse", "Joana Silva", "912345678", "joana@clinic.com"));
-    EXPECT_NO_THROW(SpecialistDoctor(2, "Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345"));
+    EXPECT_NO_THROW(Employee(1, "Medical Lab Technician", "Joana Silva", "912345678", "joana@clinic.com"));
+    EXPECT_NO_THROW(SpecialistDoctor(2, "Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "12345"));
 }
 
 TEST(EmployeeTest, InvalidRoleThrowsException) {
@@ -16,18 +16,18 @@ TEST(EmployeeTest, InvalidRoleThrowsException) {
 }
 
 TEST(EmployeeTest, InvalidNameThrowsException) {
-    EXPECT_THROW(Employee(1, "Nurse", "Joana123", "912345678", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_THROW(Employee(1, "Medical Lab Technician", "Joana123", "912345678", "joana@clinic.com"), std::invalid_argument);
 }
 
 TEST(EmployeeTest, InvalidPhoneNumberThrowsException) {
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234", "joana@clinic.com"), std::invalid_argument);
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "9123456789", "joana@clinic.com"), std::invalid_argument);
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "91234567A", "joana@clinic.com"), std::invalid_argument);
-    EXPECT_NO_THROW(Employee(1, "Nurse", "Joana", "00441234567", "joana@clinic.com"));
+    EXPECT_THROW(Employee(1, "Medical Lab Technician", "Joana", "1234567890123456", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_THROW(Employee(1, "Medical Lab Technician", "Joana", "91234567A", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_THROW(Employee(1, "Medical Lab Technician", "Joana", "+351912345678", "joana@clinic.com"), std::invalid_argument);
+    EXPECT_NO_THROW(Employee(1, "Medical Lab Technician", "Joana", "004412345678901", "joana@clinic.com"));
 }
 
 TEST(EmployeeTest, InvalidEmailThrowsException) {
-    EXPECT_THROW(Employee(1, "Nurse", "Joana", "912345678", "joanaclinic.com"), std::invalid_argument);
+    EXPECT_THROW(Employee(1, "Medical Lab Technician", "Joana", "912345678", "joanaclinic.com"), std::invalid_argument);
 }
 
 // ---------- Service as Creator & Repository ----------
@@ -43,17 +43,17 @@ TEST(EmployeeRepositoryTest, CreatesEmployeeWithGeneratedIdWithoutStoringIt) {
 TEST(EmployeeRepositoryTest, CreatesSpecialistDoctor) {
     auto repo = std::make_shared<InMemoryEmployeeRepository>();
     EmployeeService service(repo);
-    auto emp = service.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345");
+    auto emp = service.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "12345");
     auto doctor = std::dynamic_pointer_cast<SpecialistDoctor>(emp);
     ASSERT_NE(doctor, nullptr);
-    EXPECT_EQ(doctor->getDoctorIndexNumber(), "DOC12345");
+    EXPECT_EQ(doctor->getDoctorIndexNumber(), "12345");
 }
 
 TEST(EmployeeRepositoryTest, IdsAreSequential) {
     auto repo = std::make_shared<InMemoryEmployeeRepository>();
     EmployeeService service(repo);
     ASSERT_TRUE(service.save(service.createEmployee("Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
-    auto second = service.createEmployee("Nurse", "Joana Silva", "912345670", "joana@clinic.com");
+    auto second = service.createEmployee("Medical Lab Technician", "Joana Silva", "912345670", "joana@clinic.com");
     EXPECT_EQ(second->getId(), 2);
 }
 
@@ -61,17 +61,17 @@ TEST(EmployeeRepositoryTest, RejectsDuplicatePhoneOrEmail) {
     InMemoryEmployeeRepository repo;
     ASSERT_TRUE(repo.save(std::make_shared<Employee>(1, "Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
 
-    EXPECT_FALSE(repo.save(std::make_shared<Employee>(2, "Nurse", "Joana Silva", "912345678", "other@clinic.com")));
-    EXPECT_FALSE(repo.save(std::make_shared<Employee>(3, "Nurse", "Joana Silva", "912345670", "ana@clinic.com")));
+    EXPECT_FALSE(repo.save(std::make_shared<Employee>(2, "Medical Lab Technician", "Joana Silva", "912345678", "other@clinic.com")));
+    EXPECT_FALSE(repo.save(std::make_shared<Employee>(3, "Medical Lab Technician", "Joana Silva", "912345670", "ana@clinic.com")));
     EXPECT_EQ(repo.getEmployees().size(), 1u);
 }
 
 TEST(EmployeeRepositoryTest, FiltersEmployeesByRole) {
     InMemoryEmployeeRepository repo;
     ASSERT_TRUE(repo.save(std::make_shared<Employee>(1, "Receptionist", "Ana Costa", "912345678", "ana@clinic.com")));
-    ASSERT_TRUE(repo.save(std::make_shared<Employee>(2, "Nurse", "Joana Silva", "912345670", "joana@clinic.com")));
+    ASSERT_TRUE(repo.save(std::make_shared<Employee>(2, "Medical Lab Technician", "Joana Silva", "912345670", "joana@clinic.com")));
 
-    EXPECT_EQ(repo.getEmployeesByRole("Nurse").size(), 1u);
+    EXPECT_EQ(repo.getEmployeesByRole("Medical Lab Technician").size(), 1u);
     EXPECT_TRUE(repo.getEmployeesByRole("Specialist Doctor").empty());
 }
 
@@ -92,7 +92,7 @@ TEST(EmployeeControllerTest, CreatesAndSavesSpecialistDoctor) {
     auto service = std::make_shared<EmployeeService>(repo);
     EmployeeController controller(service);
 
-    ASSERT_TRUE(controller.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "DOC12345"));
+    ASSERT_TRUE(controller.createSpecialistDoctor("Specialist Doctor", "Rui Silva", "912345679", "rui@clinic.com", "12345"));
     EXPECT_TRUE(controller.saveEmployee());
     EXPECT_EQ(controller.getEmployeesByRole("Specialist Doctor").size(), 1u);
 }
@@ -116,7 +116,7 @@ TEST(EmployeeControllerTest, DuplicateEmailIsReportedOnSave) {
     ASSERT_TRUE(first.saveEmployee());
 
     EmployeeController second(service);
-    ASSERT_TRUE(second.createEmployee("Nurse", "Joana Silva", "912345670", "ana@clinic.com"));
+    ASSERT_TRUE(second.createEmployee("Medical Lab Technician", "Joana Silva", "912345670", "ana@clinic.com"));
     EXPECT_FALSE(second.saveEmployee());
     EXPECT_FALSE(second.getLastError().empty());
 }

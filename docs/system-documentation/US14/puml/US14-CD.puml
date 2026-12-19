@@ -7,57 +7,75 @@ class RegisterLaboratoryUI {
 }
 
 class RegisterLaboratoryController {
-    + getTestTypes() : List<TestType>
-    + createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes) : bool
+    - currentLaboratory : optional<ClinicalAnalysisLaboratory>
+    - lastError : string
+    + RegisterLaboratoryController()
+    + RegisterLaboratoryController(labService : shared_ptr<LaboratoryService>)
+    + createLaboratory(code, address, phoneNumber, emailAddress, openingHour, closingHour) : bool
     + saveLaboratory() : bool
-    + getCurrentLaboratory() : ClinicalAnalysisLaboratory
+    + getCurrentLaboratory() : optional<ClinicalAnalysisLaboratory>
     + getLastError() : string
 }
 
-class Store {
-    + getTestTypeRepository() : TestTypeRepository
-    + getLaboratoryRepository() : ILaboratoryRepository
+class App {
+    - {static} instance : App*
+    - repoFactory : shared_ptr<RepositoryFactory>
+    + {static} getInstance() : App*
+    + getLaboratoryService() : shared_ptr<LaboratoryService>
 }
 
-class TestTypeRepository {
-    + getTestTypes() : List<TestType>
+interface RepositoryFactory {
+    + getLaboratoryRepository() : shared_ptr<ILaboratoryRepository>
+}
+
+class MemoryRepositoryFactory {
+    - laboratories : shared_ptr<ILaboratoryRepository>
+    + getLaboratoryRepository() : shared_ptr<ILaboratoryRepository>
+}
+
+class LaboratoryService {
+    - repo : shared_ptr<ILaboratoryRepository>
+    + create(code, address, phoneNumber, emailAddress, openingHour, closingHour) : ClinicalAnalysisLaboratory
+    + save(lab : ClinicalAnalysisLaboratory) : bool
+    + existsByCode(code : string) : bool
+    + existsByPhoneNumber(phoneNumber : string) : bool
+    + existsByEmailAddress(emailAddress : string) : bool
+    + findByCode(code : string) : optional<ClinicalAnalysisLaboratory>
+    + getAll() : vector<ClinicalAnalysisLaboratory>
 }
 
 interface ILaboratoryRepository {
-    + createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes) : ClinicalAnalysisLaboratory
     + save(lab : ClinicalAnalysisLaboratory) : bool
     + existsByCode(code : string) : bool
-    + findByCode(code : string) : ClinicalAnalysisLaboratory
-    + getAll() : List<ClinicalAnalysisLaboratory>
+    + existsByPhoneNumber(phoneNumber : string) : bool
+    + existsByEmailAddress(emailAddress : string) : bool
+    + findByCode(code : string) : optional<ClinicalAnalysisLaboratory>
+    + getAll() : vector<ClinicalAnalysisLaboratory>
 }
 
 class InMemoryLaboratoryRepository {
+    - laboratories : vector<ClinicalAnalysisLaboratory>
     - validateUniqueness(lab : ClinicalAnalysisLaboratory) : bool
 }
 
 class ClinicalAnalysisLaboratory {
     - code : string
-    - name : string
     - address : string
     - phoneNumber : string
-    - tin : string
-    + ClinicalAnalysisLaboratory(code, name, address, phoneNumber, tin, supportedTestTypes)
-}
-
-class TestType {
-    - internalCode : string
-    - nhsCode : string
-    - description : string
+    - emailAddress : string
+    - openingHour : string
+    - closingHour : string
+    + ClinicalAnalysisLaboratory(code, address, phoneNumber, emailAddress, openingHour, closingHour)
 }
 
 RegisterLaboratoryUI .down.> RegisterLaboratoryController
-RegisterLaboratoryController .down.> Store
-RegisterLaboratoryController .down.> TestTypeRepository
-RegisterLaboratoryController .down.> ILaboratoryRepository
-Store "1" -down-> "1" TestTypeRepository : holds >
-Store "1" -down-> "1" ILaboratoryRepository : holds >
-InMemoryLaboratoryRepository .up.|> ILaboratoryRepository
-TestTypeRepository "1" -down-> "*" TestType : stores >
-ILaboratoryRepository "1" -down-> "*" ClinicalAnalysisLaboratory : stores / creates >
-ClinicalAnalysisLaboratory "*" -right-> "1..*" TestType : supports >
+RegisterLaboratoryController .down.> App
+RegisterLaboratoryController "1" -down-> "1" LaboratoryService : uses >
+App "1" -right-> "1" RepositoryFactory : uses >
+App .down.> LaboratoryService : creates >
+RepositoryFactory <|.. MemoryRepositoryFactory
+MemoryRepositoryFactory "1" -down-> "1" InMemoryLaboratoryRepository : creates >
+LaboratoryService "1" -down-> "1" ILaboratoryRepository : uses >
+ILaboratoryRepository <|.. InMemoryLaboratoryRepository
+ILaboratoryRepository "1" -down-> "*" ClinicalAnalysisLaboratory : stores >
 @enduml

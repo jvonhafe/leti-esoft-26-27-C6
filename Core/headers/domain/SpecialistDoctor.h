@@ -13,6 +13,9 @@ public:
                      const std::string& doctorIndexNumber);
 
     std::string getDoctorIndexNumber() const;
+
+    static void validateDoctorIndexNumber(const std::string& doctorIndexNumber);
+
 };
 
 #endif // SPECIALISTDOCTOR_H

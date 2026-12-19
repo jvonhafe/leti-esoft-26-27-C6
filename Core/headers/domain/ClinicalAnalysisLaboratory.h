@@ -2,38 +2,37 @@
 #define CLINICALANALYSISLABORATORY_H
 
 #include <string>
-#include <vector>
-#include "TestType.h"
 
 class ClinicalAnalysisLaboratory {
 private:
     std::string code;        // Exatamente 5 caracteres alfanuméricos (AC14-1)
-    std::string name;
     std::string address;
     std::string phoneNumber;
-    std::string tin;
-    std::vector<TestType> supportedTestTypes;
+    std::string emailAddress;
+    std::string openingHour;
+    std::string closingHour;
 
 public:
     static void validateCode(const std::string& code);
-    static void validateName(const std::string& name);
     static void validateAddress(const std::string& address);
     static void validatePhoneNumber(const std::string& phoneNumber);
-    static void validateTin(const std::string& tin);
+    static void validateEmailAddress(const std::string& emailAddress);
+    static void validateHour(const std::string& hour, const std::string& fieldName);
+    static void validateHours(const std::string& openingHour, const std::string& closingHour);
 
     ClinicalAnalysisLaboratory(const std::string& code,
-                               const std::string& name,
                                const std::string& address,
                                const std::string& phoneNumber,
-                               const std::string& tin,
-                               const std::vector<TestType>& supportedTestTypes = {});
+                               const std::string& emailAddress,
+                               const std::string& openingHour,
+                               const std::string& closingHour);
 
     std::string getCode() const;
-    std::string getName() const;
     std::string getAddress() const;
     std::string getPhoneNumber() const;
-    std::string getTin() const;
-    std::vector<TestType> getSupportedTestTypes() const;
+    std::string getEmailAddress() const;
+    std::string getOpeningHour() const;
+    std::string getClosingHour() const;
 };
 
 #endif // CLINICALANALYSISLABORATORY_H

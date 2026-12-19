@@ -1,12 +1,22 @@
 #include "../../headers/domain/InMemoryEmployeeRepository.h"
 #include <stdexcept>
+#include <algorithm>
+#include <cctype>
+
+static std::string toLowerStr(const std::string& s) {
+    std::string out = s;
+    std::transform(out.begin(), out.end(), out.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return out;
+}
 
 bool InMemoryEmployeeRepository::validateUniqueness(const Employee& employee) const {
+    std::string targetEmail = toLowerStr(employee.getEmail());
     for (const auto& existing : employees) {
         if (existing->getPhoneNumber() == employee.getPhoneNumber() ||
-            existing->getEmail() == employee.getEmail()) {
+            toLowerStr(existing->getEmail()) == targetEmail) {
             return false;
-        }
+            }
     }
     return true;
 }
@@ -39,5 +49,9 @@ std::vector<std::shared_ptr<Employee>> InMemoryEmployeeRepository::getEmployeesB
             filteredList.push_back(emp);
         }
     }
+    std::sort(filteredList.begin(), filteredList.end(),
+              [](const std::shared_ptr<Employee>& a, const std::shared_ptr<Employee>& b) {
+                  return a->getId() < b->getId();
+              });
     return filteredList;
 }

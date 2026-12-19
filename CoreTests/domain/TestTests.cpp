@@ -23,7 +23,7 @@ protected:
     std::shared_ptr<ClientService> clientService;
     std::shared_ptr<TestTypeService> ttService;
 
-    ClinicalAnalysisLaboratory sampleLab{"LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"};
+    ClinicalAnalysisLaboratory sampleLab{"LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"};
     Client sampleClient{"12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"};
     Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin level", "g/dL", true, 13.0, 17.0};
     TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
@@ -115,7 +115,7 @@ TEST_F(TestUS21Fixture, SaveTestWithoutCreatingFirstReturnsFalse) {
 
 // 8. Testar associação ao laboratório exato escolhido (AC21-1 e AC21-2)
 TEST_F(TestUS21Fixture, AssociatesSelectedLaboratoryWhenMultipleExist) {
-    ClinicalAnalysisLaboratory secondLab{"LAB02", "Gaia South Lab", "Av. da Republica 50", "229876543", "509876543"};
+    ClinicalAnalysisLaboratory secondLab{"LAB02", "Av. da Republica 50", "229876543", "gaia@uklabs.co.uk", "08:30", "19:00"};
     labRepo->save(secondLab);
 
     RegisterTestController controller(testService, labService, clientService, ttService);
@@ -128,7 +128,7 @@ TEST_F(TestUS21Fixture, AssociatesSelectedLaboratoryWhenMultipleExist) {
     auto allTests = testRepo->getAll();
     ASSERT_EQ(allTests.size(), 1);
     EXPECT_EQ(allTests[0].getLaboratory().getCode(), "LAB02");
-    EXPECT_EQ(allTests[0].getLaboratory().getName(), "Gaia South Lab");
+    EXPECT_EQ(allTests[0].getLaboratory().getAddress(), "Av. da Republica 50");
 }
 
 // 9. O cliente é encontrado pelo Citizen Card Number
@@ -144,7 +144,7 @@ TEST_F(TestUS21Fixture, ClientIsFoundByCitizenCardNumber) {
 // 10. AC21-2: só se pode escolher um laboratório registado
 TEST_F(TestUS21Fixture, UnregisteredLaboratoryIsRejected) {
     RegisterTestController controller(testService, labService, clientService, ttService);
-    ClinicalAnalysisLaboratory unknownLab{"LAB99", "Unknown Lab", "Rua Nenhuma 1", "221111111", "501111111"};
+    ClinicalAnalysisLaboratory unknownLab{"LAB99", "Rua Nenhuma 1", "221111111", "unknown@uklabs.co.uk", "09:00", "17:00"};
 
     EXPECT_FALSE(controller.createTest("NHS123456789", sampleClient, unknownLab, sampleTestType, {sampleParam}));
     EXPECT_FALSE(controller.getLastError().empty());

@@ -9,18 +9,12 @@ class Administrator {
 
 class "Clinical Analysis Laboratory" as Lab {
     code
-    name
     address
     phoneNumber
-    tin
-}
-
-class "Type of Test" as TestType {
-    internalCode
-    nhsCode
-    description
+    emailAddress
+    openingHour
+    closingHour
 }
 
 Administrator "1" -- "*" Lab : registers >
-Lab "*" -- "1..*" TestType : supports >
 @enduml

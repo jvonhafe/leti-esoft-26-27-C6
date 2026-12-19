@@ -14,13 +14,17 @@ private:
 public:
     explicit LaboratoryService(std::shared_ptr<ILaboratoryRepository> repo);
 
-    ClinicalAnalysisLaboratory create(const std::string& code, const std::string& name,
-                                      const std::string& address, const std::string& phoneNumber,
-                                      const std::string& tin,
-                                      const std::vector<TestType>& supportedTestTypes) const;
+    ClinicalAnalysisLaboratory create(const std::string& code,
+                                      const std::string& address,
+                                      const std::string& phoneNumber,
+                                      const std::string& emailAddress,
+                                      const std::string& openingHour,
+                                      const std::string& closingHour) const;
 
     bool save(const ClinicalAnalysisLaboratory& lab);
     bool existsByCode(const std::string& code) const;
+    bool existsByPhoneNumber(const std::string& phoneNumber) const;
+    bool existsByEmailAddress(const std::string& emailAddress) const;
     std::optional<ClinicalAnalysisLaboratory> findByCode(const std::string& code) const;
     std::vector<ClinicalAnalysisLaboratory> getAll() const;
 };

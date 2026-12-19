@@ -5,48 +5,41 @@ autonumber
 actor "Administrator" as Admin
 participant ":RegisterLaboratoryUI" as UI
 participant ":RegisterLaboratoryController" as CTRL
-participant ":Store" as Store
-participant "testTypeRepo\n:TestTypeRepository" as TTRepo
-participant "labRepo\n:ILaboratoryRepository" as LabRepo
+participant ":App" as App
+participant "factory\n:RepositoryFactory" as Factory
+participant "labService\n:LaboratoryService" as Service
+participant "labRepo\n:ILaboratoryRepository" as Repo
 participant "lab\n:ClinicalAnalysisLaboratory" as Lab
 
 activate Admin
 Admin -> UI : asks to register a new clinical analysis laboratory
 activate UI
-UI --> Admin : requests data (code, name, address, phone number, TIN)
+UI --> Admin : requests data (code, address, phone number, e-mail address, opening hour, closing hour)
 deactivate UI
 
 Admin -> UI : types requested data
 activate UI
-UI -> CTRL : getTestTypes()
+UI -> CTRL : createLaboratory(code, address, phoneNumber, emailAddress, openingHour, closingHour)
 activate CTRL
-CTRL -> Store : testTypeRepo = getTestTypeRepository()
-activate Store
-Store --> CTRL : testTypeRepo
-deactivate Store
-CTRL -> TTRepo : getTestTypes()
-activate TTRepo
-TTRepo --> CTRL : testTypeList
-deactivate TTRepo
-CTRL --> UI : testTypeList
-deactivate CTRL
-UI --> Admin : shows test type list and asks to select the supported test types
-deactivate UI
-
-Admin -> UI : selects the intended test types
-activate UI
-UI -> CTRL : createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes)
-activate CTRL
-CTRL -> Store : labRepo = getLaboratoryRepository()
-activate Store
-Store --> CTRL : labRepo
-deactivate Store
-CTRL -> LabRepo : createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes)
-activate LabRepo
-LabRepo -> Lab : create(code, name, address, phoneNumber, tin, selectedTestTypes)
-LabRepo --> CTRL : lab
-deactivate LabRepo
-CTRL --> UI : lab
+CTRL -> App : getInstance()
+activate App
+App --> CTRL : app
+deactivate App
+CTRL -> App : getLaboratoryService()
+activate App
+App -> Factory : getLaboratoryRepository()
+activate Factory
+Factory --> App : labRepo
+deactivate Factory
+App -> Service** : create(labRepo)
+App --> CTRL : labService
+deactivate App
+CTRL -> Service : create(code, address, phoneNumber, emailAddress, openingHour, closingHour)
+activate Service
+Service -> Lab** : create(code, address, phoneNumber, emailAddress, openingHour, closingHour)
+Service --> CTRL : lab
+deactivate Service
+CTRL --> UI : true
 deactivate CTRL
 UI --> Admin : shows all data and requests confirmation
 deactivate UI
@@ -55,11 +48,15 @@ Admin -> UI : confirms the data
 activate UI
 UI -> CTRL : saveLaboratory()
 activate CTRL
-CTRL -> LabRepo : save(lab)
-activate LabRepo
-LabRepo -> LabRepo : validateUniqueness(lab)
-LabRepo --> CTRL : ok
-deactivate LabRepo
+CTRL -> Service : save(lab)
+activate Service
+Service -> Repo : save(lab)
+activate Repo
+Repo -> Repo : validateUniqueness(lab)
+Repo --> Service : ok
+deactivate Repo
+Service --> CTRL : ok
+deactivate Service
 CTRL --> UI : ok
 deactivate CTRL
 UI --> Admin : informs operation success

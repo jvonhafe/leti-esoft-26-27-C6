@@ -1,4 +1,13 @@
 #include "../../headers/domain/InMemoryTestTypeRepository.h"
+#include <algorithm>
+#include <cctype>
+
+static std::string toLowerStr(const std::string& s) {
+    std::string out = s;
+    std::transform(out.begin(), out.end(), out.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return out;
+}
 
 bool InMemoryTestTypeRepository::validateUniqueness(const TestType& testType) const {
     return !existsByInternalCode(testType.getInternalCode()) &&
@@ -21,8 +30,9 @@ bool InMemoryTestTypeRepository::existsByInternalCode(const std::string& interna
 }
 
 bool InMemoryTestTypeRepository::existsByNhsCode(const std::string& nhsCode) const {
+    std::string target = toLowerStr(nhsCode);
     for (const auto& existing : testTypes) {
-        if (existing.getNhsCode() == nhsCode) return true;
+        if (toLowerStr(existing.getNhsCode()) == target) return true;
     }
     return false;
 }

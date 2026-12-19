@@ -8,15 +8,10 @@ participant ":System" as System
 activate Admin
 Admin -> System : asks to register a new clinical analysis laboratory
 activate System
-System --> Admin : requests data (code, name, address, phone number, TIN)
+System --> Admin : requests data (code, address, phone number, e-mail address, opening hour, closing hour)
 deactivate System
 
 Admin -> System : types requested data
-activate System
-System --> Admin : shows test type list and asks to select the supported test types
-deactivate System
-
-Admin -> System : selects the intended test types
 activate System
 System --> Admin : shows all data and requests confirmation
 deactivate System

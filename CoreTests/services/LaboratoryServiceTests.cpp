@@ -13,10 +13,7 @@ protected:
     std::shared_ptr<StrictMock<MockLaboratoryRepository>> mockRepo;
     std::unique_ptr<LaboratoryService> service;
 
-    Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0};
-    TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
-    ClinicalAnalysisLaboratory sampleLab{"LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                         "221234567", "501234567", {sampleTestType}};
+    ClinicalAnalysisLaboratory sampleLab{"LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"};
 
     void SetUp() override {
         mockRepo = std::make_shared<StrictMock<MockLaboratoryRepository>>();
@@ -25,11 +22,9 @@ protected:
 };
 
 TEST_F(LaboratoryServiceTest, CreateReturnsLaboratoryWithGivenFields) {
-    ClinicalAnalysisLaboratory created = service->create("LAB01", "Porto Central Lab",
-                                                         "Rua da Alegria 100", "221234567",
-                                                         "501234567", {sampleTestType});
+    ClinicalAnalysisLaboratory created = service->create("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00");
     EXPECT_EQ(created.getCode(), "LAB01");
-    EXPECT_EQ(created.getName(), "Porto Central Lab");
+    EXPECT_EQ(created.getEmailAddress(), "porto@uklabs.co.uk");
 }
 
 TEST_F(LaboratoryServiceTest, SaveReturnsTrueWhenRepositorySucceeds) {

@@ -15,24 +15,35 @@
 
 using namespace std;
 
+string selectEmployeeRole() {
+    const vector<string> roles = {
+        "Receptionist",
+        "Medical Lab Technician",
+        "Clinical Chemistry Technologist",
+        "Specialist Doctor"
+    };
+    while (true) {
+        cout << "Select Role:" << endl;
+        for (size_t i = 0; i < roles.size(); i++) {
+            cout << i + 1 << ". " << roles[i] << endl;
+        }
+        cout << "Option: ";
+        int choice;
+        if (cin >> choice && choice >= 1 && static_cast<size_t>(choice) <= roles.size()) {
+            cin.ignore();
+            return roles[choice - 1];
+        }
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Error: Invalid selection. Please choose a number between 1 and " << roles.size() << ".\n";
+    }
+}
+
 void runUS13() {
     EmployeeController controller;
-    string role;
 
     cout << "\n--- VIEW EMPLOYEES BY ROLE ---" << endl;
-    cin.ignore();
-
-    while (true) {
-        cout << "Enter Role to filter by (e.g., Receptionist, Nurse, Specialist Doctor): ";
-        getline(cin, role);
-        try {
-            Employee::validateRole(role);
-            break;
-        }
-        catch (const exception& e) {
-            cout << "Error: " << e.what() << "\n";
-        }
-    }
+    string role = selectEmployeeRole();
 
     vector<shared_ptr<Employee>> list = controller.getEmployeesByRole(role);
 
@@ -61,14 +72,7 @@ void runUS12() {
 
     cout << "\n--- REGISTER AN EMPLOYEE ---" << endl;
 
-    cin.ignore();
-
-    while (true) {
-        cout << "Enter Role (e.g., Receptionist, Nurse, Specialist Doctor): ";
-        getline(cin, role);
-        try { Employee::validateRole(role); break; }
-        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
-    }
+    role = selectEmployeeRole();
 
     while (true) {
         cout << "Enter Name: ";
@@ -93,9 +97,9 @@ void runUS12() {
 
     if (role == "Specialist Doctor") {
         while (true) {
-            cout << "Enter Doctor Index Number: ";
+            cout << "Enter Doctor Index Number (5 digits):";
             getline(cin, doctorIndexNumber);
-            try { Employee::validateStringNotEmpty(doctorIndexNumber, "Doctor Index Number"); break; }
+            try { SpecialistDoctor::validateDoctorIndexNumber(doctorIndexNumber); break; }
             catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
         }
     }
@@ -265,16 +269,9 @@ void runUS10() {
 
 void runUS14() {
     RegisterLaboratoryController controller;
-    string code, name, address, phoneNumber, tin;
+    string code, address, phoneNumber, emailAddress, openingHour, closingHour;
 
     cout << "\n--- REGISTER A CLINICAL ANALYSIS LABORATORY (US14) ---" << endl;
-
-    vector<TestType> allTestTypes = controller.getTestTypes();
-    if (allTestTypes.empty()) {
-        cout << "Warning: No test types registered in the system! Register a test type first (US10)." << endl;
-        return;
-    }
-
     cin.ignore();
 
     while (true) {
@@ -285,64 +282,55 @@ void runUS14() {
     }
 
     while (true) {
-        cout << "Enter Laboratory Name (max. 20 chars): ";
-        getline(cin, name);
-        try { ClinicalAnalysisLaboratory::validateName(name); break; }
-        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
-    }
-
-    while (true) {
-        cout << "Enter Address (max. 30 chars): ";
+        cout << "Enter Address: ";
         getline(cin, address);
         try { ClinicalAnalysisLaboratory::validateAddress(address); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
 
     while (true) {
-        cout << "Enter Phone Number (9 or 11 digits): ";
+        cout << "Enter Address: ";
+        getline(cin, address);
+        try { ClinicalAnalysisLaboratory::validateAddress(address); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
+    }
+
+    while (true) {
+        cout << "Enter Phone Number (digits only, max. 15 digits): ";
         getline(cin, phoneNumber);
         try { ClinicalAnalysisLaboratory::validatePhoneNumber(phoneNumber); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
 
     while (true) {
-        cout << "Enter TIN (9 or 10 digits): ";
-        getline(cin, tin);
-        try { ClinicalAnalysisLaboratory::validateTin(tin); break; }
+        cout << "Enter E-mail Address: ";
+        getline(cin, emailAddress);
+        try { ClinicalAnalysisLaboratory::validateEmailAddress(emailAddress); break; }
         catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
 
-    vector<TestType> selectedTestTypes;
-    cout << "\n--- Select Supported Test Types ---" << endl;
-    for (size_t i = 0; i < allTestTypes.size(); i++) {
-        cout << i + 1 << ". " << allTestTypes[i].getDescription()
-             << " (Code: " << allTestTypes[i].getInternalCode() << ")" << endl;
+    while (true) {
+        cout << "Enter Opening Hour (24h HH:mm, e.g., 08:00): ";
+        getline(cin, openingHour);
+        cout << "Enter Closing Hour (24h HH:mm, e.g., 18:00): ";
+        getline(cin, closingHour);
+        try { ClinicalAnalysisLaboratory::validateHours(openingHour, closingHour); break; }
+        catch (const exception& e) { cout << "Error: " << e.what() << "\n"; }
     }
 
-    cout << "Enter test type number to add (0 to finish): ";
-    int choice;
-    while (cin >> choice && choice != 0) {
-        if (choice > 0 && static_cast<size_t>(choice) <= allTestTypes.size()) {
-            selectedTestTypes.push_back(allTestTypes[choice - 1]);
-            cout << "Test type added! Add another or 0 to finish: ";
-        } else {
-            cout << "Invalid choice! Add another or 0 to finish: ";
-        }
-    }
-
-    if (!controller.createLaboratory(code, name, address, phoneNumber, tin, selectedTestTypes)) {
+    if (!controller.createLaboratory(code, address, phoneNumber, emailAddress, openingHour, closingHour)) {
         cout << "Error: " << controller.getLastError() << endl;
         return;
     }
 
     const ClinicalAnalysisLaboratory& lab = controller.getCurrentLaboratory().value();
     cout << "\n--- LABORATORY SUMMARY ---" << endl;
-    cout << "Code                 : " << lab.getCode() << endl;
-    cout << "Name                 : " << lab.getName() << endl;
-    cout << "Address              : " << lab.getAddress() << endl;
-    cout << "Phone Number         : " << lab.getPhoneNumber() << endl;
-    cout << "TIN                  : " << lab.getTin() << endl;
-    cout << "Supported Test Types : " << lab.getSupportedTestTypes().size() << " selected" << endl;
+    cout << "Code          : " << lab.getCode() << endl;
+    cout << "Address       : " << lab.getAddress() << endl;
+    cout << "Phone Number  : " << lab.getPhoneNumber() << endl;
+    cout << "E-mail        : " << lab.getEmailAddress() << endl;
+    cout << "Opening Hour  : " << lab.getOpeningHour() << endl;
+    cout << "Closing Hour  : " << lab.getClosingHour() << endl;
 
     cout << "\nConfirm save? (Y/N): ";
     char confirm;
@@ -372,8 +360,8 @@ void runUS21() {
 
     cout << "\n--- Select Laboratory ---" << endl;
     for (size_t i = 0; i < labs.size(); i++) {
-        cout << i + 1 << ". [" << labs[i].getCode() << "] " << labs[i].getName()
-             << " (" << labs[i].getAddress() << ")" << endl;
+        cout << i + 1 << ". [" << labs[i].getCode() << "] " << labs[i].getAddress()
+             << " (" << labs[i].getOpeningHour() << "-" << labs[i].getClosingHour() << ")" << endl;
     }
 
     int labChoice;
@@ -458,7 +446,7 @@ void runUS21() {
         cout << "\n--- TEST SUMMARY ---" << endl;
         cout << "Internal Code : " << created->getInternalCode() << endl;
         cout << "NHS Code      : " << created->getNhsCode() << endl;
-        cout << "Laboratory    : " << created->getLaboratory().getName() << " [" << created->getLaboratory().getCode() << "]" << endl;
+        cout << "Laboratory    : [" << created->getLaboratory().getCode() << "] " << created->getLaboratory().getAddress() << endl;
         cout << "Client        : " << created->getClient().getName() << " (TIN: " << created->getClient().getTin() << ")" << endl;
         cout << "Test Type     : " << created->getTestType().getDescription() << endl;
         cout << "Parameters    : " << created->getParameters().size() << " selected" << endl;
@@ -579,7 +567,7 @@ int main() {
 
     // Dados base pré-carregados para demonstração imediata da US21
     app->getLaboratoryService()->save(
-        ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"));
+    ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"));
     app->getClientService()->save(
         Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
     int option;

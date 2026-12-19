@@ -25,13 +25,11 @@ void Employee::validateStringNotEmpty(const std::string& str, const std::string&
 void Employee::validateRole(const std::string& role) {
     validateStringNotEmpty(role, "Role");
 
-    //cargos
     std::vector<std::string> validRoles = {
         "Receptionist",
         "Medical Lab Technician",
-        "Nurse",
-        "Specialist Doctor",
-        "Clinical Chemistry Technologist"
+        "Clinical Chemistry Technologist",
+        "Specialist Doctor"
     };
 
     bool isValid = false;
@@ -43,26 +41,26 @@ void Employee::validateRole(const std::string& role) {
     }
 
     if (!isValid) {
-        throw std::invalid_argument("Invalid Role. Must be a recognized function (e.g., Receptionist, Nurse, Specialist Doctor).");
+        throw std::invalid_argument("Invalid Role. Must be a recognized function.");
     }
 }
 
 void Employee::validateName(const std::string& name) {
     validateStringNotEmpty(name, "Name");
-    for (char c : name) {
-        if (!std::isalpha(c) && !std::isspace(c)) {
-            throw std::invalid_argument("Name must contain only letters and spaces.");
+    for (unsigned char c : name) {
+        if (!std::isalpha(c) && !std::isspace(c) && c != '-' && c < 128) {
+            throw std::invalid_argument("Name must contain only letters, spaces, and hyphens.");
         }
     }
 }
 
 void Employee::validatePhoneNumber(const std::string& phone) {
     validateStringNotEmpty(phone, "Phone Number");
-    if (phone.length() != 9 && phone.length() != 11) {
-        throw std::invalid_argument("Phone Number must have 9 or 11 digits.");
+    if (phone.length() > 15) {
+        throw std::invalid_argument("Phone Number must contain no more than 15 digits.");
     }
-    for (char c : phone) {
-        if (!std::isdigit(static_cast<unsigned char>(c))) {
+    for (unsigned char c : phone) {
+        if (!std::isdigit(c)) {
             throw std::invalid_argument("Phone Number must contain only digits.");
         }
     }

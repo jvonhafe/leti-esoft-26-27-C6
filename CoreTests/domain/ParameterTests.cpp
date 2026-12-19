@@ -46,7 +46,7 @@ TEST(ParameterTest, NonNumericMetricDoesNotRequireReferenceValues) {
 
 TEST(ParameterTest, NumericMetricRequiresMinimumLessThanMaximum) {
     EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 5.5, 4.0), std::invalid_argument);
-    EXPECT_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 4.0), std::invalid_argument);
+    EXPECT_NO_THROW(Parameter("P0001", "RBC", "Red Blood Cells", "10^6/uL", true, 4.0, 4.0));
 }
 
 // ---------- Service as Creator ----------

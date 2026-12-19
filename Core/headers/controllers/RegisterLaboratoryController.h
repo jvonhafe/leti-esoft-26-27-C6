@@ -4,32 +4,26 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 #include "../domain/services/LaboratoryService.h"
-#include "../domain/services/TestTypeService.h"
 #include "../domain/ClinicalAnalysisLaboratory.h"
 
 // US14 - Register a clinical analysis laboratory.
 class RegisterLaboratoryController {
 private:
     std::shared_ptr<LaboratoryService> labService;
-    std::shared_ptr<TestTypeService> testTypeService;
     std::optional<ClinicalAnalysisLaboratory> currentLaboratory;
     std::string lastError;
 
 public:
     RegisterLaboratoryController();
-    RegisterLaboratoryController(std::shared_ptr<LaboratoryService> labService,
-                                 std::shared_ptr<TestTypeService> testTypeService);
-
-    std::vector<TestType> getTestTypes() const;
+    RegisterLaboratoryController(std::shared_ptr<LaboratoryService> labService);
 
     bool createLaboratory(const std::string& code,
-                          const std::string& name,
                           const std::string& address,
                           const std::string& phoneNumber,
-                          const std::string& tin,
-                          const std::vector<TestType>& selectedTestTypes);
+                          const std::string& emailAddress,
+                          const std::string& openingHour,
+                          const std::string& closingHour);
 
     bool saveLaboratory();
 

@@ -3,33 +3,22 @@
 #include <exception>
 
 RegisterLaboratoryController::RegisterLaboratoryController()
-    : labService(App::getInstance()->getLaboratoryService()),
-      testTypeService(App::getInstance()->getTestTypeService()) {}
+    : labService(App::getInstance()->getLaboratoryService()) {}
 
-RegisterLaboratoryController::RegisterLaboratoryController(std::shared_ptr<LaboratoryService> labService,
-                                                           std::shared_ptr<TestTypeService> testTypeService)
-    : labService(std::move(labService)), testTypeService(std::move(testTypeService)) {}
-
-std::vector<TestType> RegisterLaboratoryController::getTestTypes() const {
-    return testTypeService->getAll();
-}
+RegisterLaboratoryController::RegisterLaboratoryController(std::shared_ptr<LaboratoryService> labService)
+    : labService(std::move(labService)) {}
 
 bool RegisterLaboratoryController::createLaboratory(const std::string& code,
-                                                    const std::string& name,
                                                     const std::string& address,
                                                     const std::string& phoneNumber,
-                                                    const std::string& tin,
-                                                    const std::vector<TestType>& selectedTestTypes) {
+                                                    const std::string& emailAddress,
+                                                    const std::string& openingHour,
+                                                    const std::string& closingHour) {
     lastError.clear();
     currentLaboratory.reset();
 
-    if (selectedTestTypes.empty()) {
-        lastError = "At least one supported test type must be selected.";
-        return false;
-    }
-
     try {
-        currentLaboratory = labService->create(code, name, address, phoneNumber, tin, selectedTestTypes);
+        currentLaboratory = labService->create(code, address, phoneNumber, emailAddress, openingHour, closingHour);
         return true;
     } catch (const std::exception& e) {
         lastError = e.what();
@@ -44,7 +33,15 @@ bool RegisterLaboratoryController::saveLaboratory() {
     }
 
     if (!labService->save(*currentLaboratory)) {
-        lastError = "A clinical analysis laboratory with this Code is already registered.";
+        if (labService->existsByCode(currentLaboratory->getCode())) {
+            lastError = "A clinical analysis laboratory with this Code is already registered.";
+        } else if (labService->existsByPhoneNumber(currentLaboratory->getPhoneNumber())) {
+            lastError = "A clinical analysis laboratory with this Phone Number is already registered.";
+        } else if (labService->existsByEmailAddress(currentLaboratory->getEmailAddress())) {
+            lastError = "A clinical analysis laboratory with this E-mail Address is already registered.";
+        } else {
+            lastError = "The clinical analysis laboratory could not be saved.";
+        }
         return false;
     }
 

@@ -71,8 +71,8 @@ void Parameter::validateMetric(const std::string& metric) {
 }
 
 void Parameter::validateReferenceValues(double min, double max) {
-    if (min >= max) {
-        throw std::invalid_argument("Minimum reference value must be strictly less than the maximum reference value.");
+    if (min > max) {
+        throw std::invalid_argument("Minimum reference value must be less than or equal to the maximum reference value.");
     }
 }
 

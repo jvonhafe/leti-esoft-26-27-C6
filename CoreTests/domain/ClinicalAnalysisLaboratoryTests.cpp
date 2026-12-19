@@ -3,55 +3,49 @@
 #include <stdexcept>
 #include "../../Core/headers/domain/ClinicalAnalysisLaboratory.h"
 #include "../../Core/headers/domain/InMemoryLaboratoryRepository.h"
-#include "../../Core/headers/domain/InMemoryTestTypeRepository.h"
 #include "../../Core/headers/domain/services/LaboratoryService.h"
-#include "../../Core/headers/domain/services/TestTypeService.h"
 #include "../../Core/headers/controllers/RegisterLaboratoryController.h"
 
 // Domain validation
 
 TEST(ClinicalAnalysisLaboratoryTest, ValidLaboratoryCreation) {
-    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"));
+    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567",
+                                               "porto@uklabs.co.uk", "08:00", "18:00"));
 }
 
-// AC14-1: Code must consist of exactly 5 alphanumeric characters.
 TEST(ClinicalAnalysisLaboratoryTest, InvalidCodeThrowsException) {
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB1", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB001", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LA-01", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("", "Porto Central Lab", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB1", "Rua A", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB001", "Rua A", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LA-01", "Rua A", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LA 01", "Rua A", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("", "Rua A", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
 }
 
-// AC14-3: Name must be between 1 and 20 characters.
-TEST(ClinicalAnalysisLaboratoryTest, InvalidNameThrowsException) {
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "   ", "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", std::string(21, 'A'), "Rua da Alegria 100", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", std::string(20, 'A'), "Rua da Alegria 100", "221234567", "501234567"));
-}
-
-// AC14-4: Address must be between 1 and 30 characters.
 TEST(ClinicalAnalysisLaboratoryTest, InvalidAddressThrowsException) {
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "   ", "221234567", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", std::string(31, 'A'), "221234567", "501234567"), std::invalid_argument);
-    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", std::string(30, 'A'), "221234567", "501234567"));
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "   ", "221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
 }
 
-// AC14-5: Phone Number must consist of exactly 9 or 11 numeric digits.
 TEST(ClinicalAnalysisLaboratoryTest, InvalidPhoneNumberThrowsException) {
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "22123456", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "2212345678", "501234567"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "22123456A", "501234567"), std::invalid_argument);
-    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "00441234567", "501234567"));
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "1234567890123456", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "+351221234567", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "22123456A", "a@b.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "004412345678901", "a@b.com", "08:00", "18:00"));
 }
 
-// AC14-6: TIN must consist of 9 or 10 numeric digits.
-TEST(ClinicalAnalysisLaboratoryTest, InvalidTinThrowsException) {
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "221234567", "50123456"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "221234567", "50123456789"), std::invalid_argument);
-    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "221234567", "50123456A"), std::invalid_argument);
-    EXPECT_NO_THROW(ClinicalAnalysisLaboratory("LAB01", "Porto Lab", "Rua A 1", "221234567", "5012345678"));
+TEST(ClinicalAnalysisLaboratoryTest, InvalidEmailThrowsException) {
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "labemail.com", "08:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "lab@domain", "08:00", "18:00"), std::invalid_argument);
+}
+
+TEST(ClinicalAnalysisLaboratoryTest, InvalidOpeningOrClosingHoursThrowsException) {
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "a@b.com", "25:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "a@b.com", "08:60", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "a@b.com", "8:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "a@b.com", "18:00", "18:00"), std::invalid_argument);
+    EXPECT_THROW(ClinicalAnalysisLaboratory("LAB01", "Rua A", "221234567", "a@b.com", "18:00", "08:00"), std::invalid_argument);
 }
 
 // AC14-1
@@ -60,34 +54,46 @@ class LaboratoryRepositoryFixture : public ::testing::Test {
 protected:
     std::shared_ptr<InMemoryLaboratoryRepository> repo = std::make_shared<InMemoryLaboratoryRepository>();
     LaboratoryService service{repo};
-    Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0};
-    TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
 
     void SetUp() override {
-        ASSERT_TRUE(repo->save(ClinicalAnalysisLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                                          "221234567", "501234567", {sampleTestType})));
+        ASSERT_TRUE(repo->save(ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567",
+                                                          "porto@uklabs.co.uk", "08:00", "18:00")));
     }
 };
 
 TEST_F(LaboratoryRepositoryFixture, CreatesLaboratoryWithoutStoringIt) {
-    ClinicalAnalysisLaboratory lab = service.create("LAB02", "Lisbon Lab", "Av. Liberdade 10",
-                                                    "211234567", "509876543", {sampleTestType});
+    ClinicalAnalysisLaboratory lab = service.create("LAB02", "Av. Liberdade 10", "211234567",
+                                                    "lisbon@uklabs.co.uk", "08:30", "19:00");
     EXPECT_EQ(lab.getCode(), "LAB02");
     EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
-TEST_F(LaboratoryRepositoryFixture, SavesLaboratoryWithUniqueCode) {
-    ClinicalAnalysisLaboratory lab("LAB02", "Lisbon Lab", "Av. Liberdade 10",
-                                   "211234567", "509876543", {sampleTestType});
+TEST_F(LaboratoryRepositoryFixture, SavesLaboratoryWithUniqueData) {
+    ClinicalAnalysisLaboratory lab("LAB02", "Av. Liberdade 10", "211234567",
+                                   "lisbon@uklabs.co.uk", "08:30", "19:00");
     EXPECT_TRUE(repo->save(lab));
     EXPECT_EQ(repo->getAll().size(), 2u);
-    EXPECT_TRUE(repo->findByCode("LAB02").has_value());
+    EXPECT_TRUE(repo->findByCode("lab02").has_value());
 }
 
-TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateCode) {
-    ClinicalAnalysisLaboratory duplicateLab("LAB01", "Duplicate Lab", "Rua B 20",
-                                            "211234567", "509876543", {sampleTestType});
+TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateCodeCaseInsensitive) {
+    ClinicalAnalysisLaboratory duplicateLab("lab01", "Rua B 20", "211234567",
+                                            "other@uklabs.co.uk", "08:00", "18:00");
     EXPECT_FALSE(repo->save(duplicateLab));
+    EXPECT_EQ(repo->getAll().size(), 1u);
+}
+
+TEST_F(LaboratoryRepositoryFixture, RejectsDuplicatePhoneNumber) {
+    ClinicalAnalysisLaboratory duplicatePhone("LAB02", "Rua B 20", "221234567",
+                                              "other@uklabs.co.uk", "08:00", "18:00");
+    EXPECT_FALSE(repo->save(duplicatePhone));
+    EXPECT_EQ(repo->getAll().size(), 1u);
+}
+
+TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateEmailCaseInsensitive) {
+    ClinicalAnalysisLaboratory duplicateEmail("LAB02", "Rua B 20", "211234567",
+                                              "PORTO@UKLABS.CO.UK", "08:00", "18:00");
+    EXPECT_FALSE(repo->save(duplicateEmail));
     EXPECT_EQ(repo->getAll().size(), 1u);
 }
 
@@ -97,70 +103,60 @@ TEST_F(LaboratoryRepositoryFixture, RejectsDuplicateCode) {
 class RegisterLaboratoryControllerFixture : public ::testing::Test {
 protected:
     std::shared_ptr<InMemoryLaboratoryRepository> labRepo;
-    std::shared_ptr<InMemoryTestTypeRepository> ttRepo;
     std::shared_ptr<LaboratoryService> labService;
-    std::shared_ptr<TestTypeService> ttService;
-
-    Parameter sampleParam{"HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0};
-    TestType sampleTestType{"1001", "BLD01", "Blood Analysis", {sampleParam}};
 
     void SetUp() override {
         labRepo = std::make_shared<InMemoryLaboratoryRepository>();
-        ttRepo = std::make_shared<InMemoryTestTypeRepository>();
         labService = std::make_shared<LaboratoryService>(labRepo);
-        ttService = std::make_shared<TestTypeService>(ttRepo);
-        ttRepo->save(sampleTestType);
     }
 };
 
 TEST_F(RegisterLaboratoryControllerFixture, CreatesAndSavesValidLaboratory) {
-    RegisterLaboratoryController controller(labService, ttService);
+    RegisterLaboratoryController controller(labService);
 
-    auto availableTestTypes = controller.getTestTypes();
-    ASSERT_EQ(availableTestTypes.size(), 1u);
-
-    ASSERT_TRUE(controller.createLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                            "221234567", "501234567", availableTestTypes));
+    ASSERT_TRUE(controller.createLaboratory("LAB01", "Rua da Alegria 100", "221234567",
+                                            "porto@uklabs.co.uk", "08:00", "18:00"));
     EXPECT_TRUE(controller.saveLaboratory());
     ASSERT_EQ(labRepo->getAll().size(), 1u);
-    EXPECT_EQ(labRepo->getAll()[0].getSupportedTestTypes().size(), 1u);
-}
-
-TEST_F(RegisterLaboratoryControllerFixture, RejectsEmptySupportedTestTypes) {
-    RegisterLaboratoryController controller(labService, ttService);
-
-    EXPECT_FALSE(controller.createLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                             "221234567", "501234567", {}));
-    EXPECT_FALSE(controller.getLastError().empty());
-    EXPECT_FALSE(controller.saveLaboratory());
-    EXPECT_TRUE(labRepo->getAll().empty());
 }
 
 TEST_F(RegisterLaboratoryControllerFixture, RejectsInvalidDataAndSavesNothing) {
-    RegisterLaboratoryController controller(labService, ttService);
+    RegisterLaboratoryController controller(labService);
 
-    EXPECT_FALSE(controller.createLaboratory("BAD", "Porto Central Lab", "Rua da Alegria 100",
-                                             "221234567", "501234567", {sampleTestType}));
+    EXPECT_FALSE(controller.createLaboratory("BAD", "Rua da Alegria 100", "221234567",
+                                             "porto@uklabs.co.uk", "08:00", "18:00"));
     EXPECT_FALSE(controller.getLastError().empty());
     EXPECT_FALSE(controller.saveLaboratory());
     EXPECT_TRUE(labRepo->getAll().empty());
 }
 
-TEST_F(RegisterLaboratoryControllerFixture, ReportsDuplicateCodeOnSave) {
-    RegisterLaboratoryController first(labService, ttService);
-    ASSERT_TRUE(first.createLaboratory("LAB01", "Porto Central Lab", "Rua da Alegria 100",
-                                       "221234567", "501234567", {sampleTestType}));
+TEST_F(RegisterLaboratoryControllerFixture, ReportsDuplicateCodePhoneOrEmailOnSave) {
+    RegisterLaboratoryController first(labService);
+    ASSERT_TRUE(first.createLaboratory("LAB01", "Rua da Alegria 100", "221234567",
+                                       "porto@uklabs.co.uk", "08:00", "18:00"));
     ASSERT_TRUE(first.saveLaboratory());
 
-    RegisterLaboratoryController second(labService, ttService);
-    ASSERT_TRUE(second.createLaboratory("LAB01", "Gaia Lab", "Av. Republica 50",
-                                        "229876543", "509876543", {sampleTestType}));
-    EXPECT_FALSE(second.saveLaboratory());
-    EXPECT_FALSE(second.getLastError().empty());
+    RegisterLaboratoryController dupCode(labService);
+    ASSERT_TRUE(dupCode.createLaboratory("lab01", "Av. Republica 50", "229876543",
+                                         "gaia@uklabs.co.uk", "08:00", "18:00"));
+    EXPECT_FALSE(dupCode.saveLaboratory());
+    EXPECT_NE(dupCode.getLastError().find("Code"), std::string::npos);
+
+    RegisterLaboratoryController dupPhone(labService);
+    ASSERT_TRUE(dupPhone.createLaboratory("LAB02", "Av. Republica 50", "221234567",
+                                          "gaia@uklabs.co.uk", "08:00", "18:00"));
+    EXPECT_FALSE(dupPhone.saveLaboratory());
+    EXPECT_NE(dupPhone.getLastError().find("Phone"), std::string::npos);
+
+    RegisterLaboratoryController dupEmail(labService);
+    ASSERT_TRUE(dupEmail.createLaboratory("LAB03", "Av. Republica 50", "229876543",
+                                          "PORTO@uklabs.co.uk", "08:00", "18:00"));
+    EXPECT_FALSE(dupEmail.saveLaboratory());
+    EXPECT_NE(dupEmail.getLastError().find("E-mail"), std::string::npos);
     EXPECT_EQ(labRepo->getAll().size(), 1u);
 }
 
 TEST_F(RegisterLaboratoryControllerFixture, SaveWithoutCreateFails) {
-    RegisterLaboratoryController controller(labService, ttService);
+    RegisterLaboratoryController controller(labService);
     EXPECT_FALSE(controller.saveLaboratory());
 }
