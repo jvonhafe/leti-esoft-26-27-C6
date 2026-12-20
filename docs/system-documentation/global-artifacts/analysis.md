@@ -173,7 +173,6 @@ etc.
 | Test | is of | Type of Test |
 | Test | performed at | Clinical Analysis Laboratory |
 | Type of Test | measures | Parameter |
-| Clinical Analysis Laboratory | supports | Type of Test |
 | Test | requests | Test Parameter |
 | Test Parameter | refers to | Parameter |
 | Test | requires | Sample |
