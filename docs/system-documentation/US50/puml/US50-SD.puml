@@ -6,6 +6,7 @@ actor "Clinical Chemistry\nTechnologist" as Tech
 participant ":RecordResultsUI" as UI
 participant ":RecordResultsController" as CTRL
 participant ":App" as App
+participant "session\n:UserSession" as Session
 participant "testService\n:TestService" as Service
 participant "testRepo\n:ITestRepository" as Repo
 participant "test\n:Test" as Test
@@ -27,7 +28,10 @@ Tech -> UI : enters the sample barcode number
 
 UI -> CTRL : identifyTestByBarcode(barcode)
 activate CTRL
-CTRL -> CTRL : check session.role == "Clinical Chemistry Technologist"
+CTRL -> Session : isAuthenticated() / role == "Clinical Chemistry Technologist"
+activate Session
+Session --> CTRL : true
+deactivate Session
 CTRL -> Service : findBySampleBarcode(barcode)
 activate Service
 Service -> Repo : findBySampleBarcode(barcode)
@@ -43,8 +47,11 @@ deactivate Service
 
 alt test found and without results
     CTRL --> UI : true
+    deactivate CTRL
     UI -> CTRL : getParametersToRecord()
+    activate CTRL
     CTRL --> UI : parameters
+    deactivate CTRL
     UI --> Tech : shows the test and requests the result of each parameter
 
     loop for each parameter
@@ -55,6 +62,11 @@ alt test found and without results
     Tech -> UI : confirms
 
     UI -> CTRL : recordResults(entries)
+    activate CTRL
+    CTRL -> Session : isAuthenticated() / role check
+    activate Session
+    Session --> CTRL : true
+    deactivate Session
     CTRL -> Service : recordResultsByBarcode(barcode, entries)
     activate Service
     Service -> Repo : recordResultsByBarcode(barcode, entries)
@@ -72,6 +84,7 @@ alt test found and without results
     Service --> CTRL : true
     deactivate Service
     CTRL --> UI : true
+    deactivate CTRL
     UI --> Tech : informs operation success
 else test not found / results already recorded
     CTRL --> UI : false (lastError)
