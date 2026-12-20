@@ -14,6 +14,9 @@ public:
     bool existsByNhsCode(const std::string& nhsCode) const override;
     std::vector<Test> getAll() const override;
     std::string generateNextCode() const override;
+    std::vector<Test> getTestsAwaitingSamples(const std::string& laboratoryCode) const override;
+    bool recordSamples(const std::string& internalCode, const std::vector<Sample>& samples) override;
+    std::optional<Test> findBySampleBarcode(const std::string& barcode) const override;
 };
 
 #endif // INMEMORYTESTREPOSITORY_H

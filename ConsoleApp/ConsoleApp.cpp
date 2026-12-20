@@ -12,6 +12,7 @@
 #include "../Core/headers/controllers/RegisterClientController.h"
 #include "../Core/headers/controllers/RegisterLaboratoryController.h"
 #include "../Core/headers/controllers/ViewTestHistoryController.h"
+#include "../Core/headers/controllers/RecordSamplesController.h"
 
 using namespace std;
 
@@ -646,6 +647,78 @@ void runUS31() {
     }
 }
 
+void runUS40() {
+    // 1. Simulated authentication as Medical Lab Technician associated with LAB01
+    App* app = App::getInstance();
+    app->setUserSession("Medical Lab Technician", "LAB01");
+    auto session = app->getUserSession();
+
+    if (session.role != "Medical Lab Technician") {
+        cout << "\nError: Access denied. Only a Medical Lab Technician can record samples (US40)." << endl;
+        return;
+    }
+
+    string labCode = session.userId;
+    RecordSamplesController controller;
+
+    cout << "\n--- RECORD SAMPLES FOR A TEST (US40) ---" << endl;
+    cout << "Laboratory: " << labCode << endl;
+
+    // 2. List only tests awaiting sample collection in this laboratory
+    vector<Test> pendingTests = controller.getTestsAwaitingSamples(labCode);
+    if (pendingTests.empty()) {
+        cout << "No tests awaiting sample collection in laboratory '" << labCode << "'." << endl;
+        return;
+    }
+
+    cout << "\n--- Select a Test ---" << endl;
+    for (size_t i = 0; i < pendingTests.size(); i++) {
+        cout << i + 1 << ". Client: " << pendingTests[i].getClient().getName()
+             << " | Type: " << pendingTests[i].getTestType().getDescription()
+             << " | NHS Code: " << pendingTests[i].getNhsCode() << endl;
+    }
+
+    int testChoice;
+    cout << "Select test number (0 to cancel): ";
+    if (!(cin >> testChoice) || testChoice == 0) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Operation cancelled." << endl;
+        return;
+    }
+    if (testChoice < 1 || static_cast<size_t>(testChoice) > pendingTests.size()) {
+        cout << "Error: Invalid test selection." << endl;
+        return;
+    }
+
+    const Test& selectedTest = pendingTests[testChoice - 1];
+
+    // 3. Specify number of samples (>= 1, no max)
+    int sampleCount = 0;
+    cout << "Enter number of samples to record (minimum 1): ";
+    if (!(cin >> sampleCount) || sampleCount < 1) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "Error: At least one sample must be recorded." << endl;
+        return;
+    }
+
+    // 4. Confirm and record all samples at once (barcodes are NOT displayed per professor)
+    cout << "\nConfirm recording " << sampleCount << " sample(s) for "
+         << selectedTest.getClient().getName() << " (" << selectedTest.getTestType().getDescription() << ")? (Y/N): ";
+    char confirm;
+    cin >> confirm;
+    if (toupper(confirm) != 'Y') {
+        cout << "Operation cancelled." << endl;
+        return;
+    }
+
+    if (controller.recordSamples(selectedTest.getInternalCode(), sampleCount)) {
+        cout << "Success: " << sampleCount << " sample(s) recorded successfully for the test!" << endl;
+    } else {
+        cout << "Error: " << controller.getLastError() << endl;
+    }
+}
 
 int main() {
     App* app = App::getInstance();
@@ -689,6 +762,7 @@ int main() {
         cout << "6. Register a Client (US20)" << endl;
         cout << "7. Register a Clinical Analysis Laboratory (US14)" << endl;
         cout << "8. View My Test History and Results (US31)" << endl;
+        cout << "9. Record Samples for a Test (US40)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -702,6 +776,7 @@ int main() {
             case 6: runUS20(); break;
             case 7: runUS14(); break;
             case 8: runUS31(); break;
+            case 9: runUS40(); break;
             case 0: cout << "Exiting..." << endl; break;
             default: cout << "Invalid option!" << endl;
         }

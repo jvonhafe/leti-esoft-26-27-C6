@@ -98,3 +98,30 @@ void Test::setReport(const Report& newReport) {
 bool Test::hasReport() const { return report.has_value(); }
 
 const std::optional<Report>& Test::getReport() const { return report; }
+
+const std::vector<Sample>& Test::getSamples() const {
+    return samples;
+}
+
+bool Test::hasSamples() const {
+    return !samples.empty();
+}
+
+bool Test::hasSampleBarcode(const std::string& barcode) const {
+    for (const auto& sample : samples) {
+        if (sample.getBarcode() == barcode) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Test::addSamples(const std::vector<Sample>& newSamples) {
+    if (!samples.empty()) {
+        throw std::logic_error("Samples have already been recorded for this test.");
+    }
+    if (newSamples.empty()) {
+        throw std::invalid_argument("At least one sample must be recorded.");
+    }
+    samples = newSamples;
+}

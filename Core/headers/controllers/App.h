@@ -12,6 +12,7 @@
 #include "../domain/services/ClientService.h"
 #include "../domain/services/TestService.h"
 #include "UserSession.h"
+#include "../infrastructure/barcode/IBarcodeAPI.h"
 
 class App {
 private:
@@ -21,6 +22,8 @@ private:
 
     std::shared_ptr<RepositoryFactory> createRepositoryFactory(const std::string& persistenceMode);
     UserSession currentSession;
+
+    std::shared_ptr<IBarcodeAPI> barcodeAPI;
 
 protected:
     App();
@@ -40,6 +43,7 @@ public:
     std::shared_ptr<TestService> getTestService();
     void setUserSession(const std::string& role, const std::string& userId);
     UserSession getUserSession() const;
+    std::shared_ptr<IBarcodeAPI> getBarcodeAPI() const;
 };
 
 #endif // APP_H

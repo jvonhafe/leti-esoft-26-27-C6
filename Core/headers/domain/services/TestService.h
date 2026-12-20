@@ -22,6 +22,10 @@ public:
     bool existsByNhsCode(const std::string& nhsCode) const;
     std::vector<Test> getAll() const;
     std::vector<Test> getCompletedTestsByClient(const std::string& citizenCardNumber) const;
+
+    std::vector<Test> getTestsAwaitingSamples(const std::string& laboratoryCode) const;
+    bool recordSamples(const std::string& internalCode, const std::vector<Sample>& samples);
+    std::optional<Test> findBySampleBarcode(const std::string& barcode) const;
 };
 
 #endif // TESTSERVICE_H

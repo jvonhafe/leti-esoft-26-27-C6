@@ -1,6 +1,7 @@
 #include "../../headers/controllers/App.h"
 #include "../../headers/controllers/ConfigFileReader.h"
 #include "../../headers/infrastructure/memory/MemoryRepositoryFactory.h"
+#include "../../headers/infrastructure/barcode/SimulatedBarcodeAPI.h"
 
 App* App::instance{nullptr};
 std::mutex App::mutex;
@@ -9,6 +10,7 @@ App::App() {
     ConfigFileReader reader;
     ConfigObject cfg = reader.readConfig("config.ini");
     this->repoFactory = createRepositoryFactory(cfg.persistenceMode);
+    this->barcodeAPI = std::make_shared<SimulatedBarcodeAPI>();
 }
 
 App* App::getInstance() {
@@ -57,3 +59,6 @@ UserSession App::getUserSession() const {
     return currentSession;
 }
 
+std::shared_ptr<IBarcodeAPI> App::getBarcodeAPI() const {
+    return barcodeAPI;
+}

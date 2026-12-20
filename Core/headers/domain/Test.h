@@ -10,6 +10,7 @@
 #include "Parameter.h"
 #include "TestResult.h"
 #include "Report.h"
+#include "Sample.h"
 
 class Test {
 private:
@@ -22,6 +23,7 @@ private:
     std::string registrationDate;
     std::vector<TestResult> results;
     std::optional<Report> report;
+    std::vector<Sample> samples;
 
 public:
     static void validateNhsCode(const std::string& nhsCode);
@@ -50,6 +52,11 @@ public:
     TestType getTestType() const;
     std::vector<Parameter> getParameters() const;
     std::string getRegistrationDate() const;
+
+    const std::vector<Sample>& getSamples() const;
+    bool hasSamples() const;
+    bool hasSampleBarcode(const std::string& barcode) const;
+    void addSamples(const std::vector<Sample>& newSamples);
 };
 
 #endif // TEST_H

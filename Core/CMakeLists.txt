@@ -83,4 +83,11 @@ add_library(Core
         sources/domain/services/TestService.cpp
 
         sources/controllers/App.cpp
+        headers/domain/Sample.h
+        sources/domain/Sample.cpp
+        headers/infrastructure/barcode/IBarcodeAPI.h
+        headers/infrastructure/barcode/SimulatedBarcodeAPI.h
+        sources/infrastructure/barcode/SimulatedBarcodeAPI.cpp
+        headers/controllers/RecordSamplesController.h
+        sources/controllers/RecordSamplesController.cpp
 )

@@ -1,6 +1,5 @@
 #include "../../headers/domain/InMemoryTestRepository.h"
 #include <cstdio>
-#include <ctime>
 
 bool InMemoryTestRepository::save(const Test& test) {
     if (existsByCode(test.getInternalCode()) || existsByNhsCode(test.getNhsCode())) {
@@ -32,4 +31,33 @@ std::string InMemoryTestRepository::generateNextCode() const {
     char buffer[13];
     std::snprintf(buffer, sizeof(buffer), "%012zu", tests.size() + 1);
     return std::string(buffer);
+}
+
+std::vector<Test> InMemoryTestRepository::getTestsAwaitingSamples(const std::string& laboratoryCode) const {
+    std::vector<Test> result;
+    for (const auto& t : tests) {
+        if (t.getLaboratory().getCode() == laboratoryCode && !t.hasSamples()) {
+            result.push_back(t);
+        }
+    }
+    return result;
+}
+
+bool InMemoryTestRepository::recordSamples(const std::string& internalCode, const std::vector<Sample>& samples) {
+    for (auto& t : tests) {
+        if (t.getInternalCode() == internalCode) {
+            t.addSamples(samples);
+            return true;
+        }
+    }
+    return false;
+}
+
+std::optional<Test> InMemoryTestRepository::findBySampleBarcode(const std::string& barcode) const {
+    for (const auto& t : tests) {
+        if (t.hasSampleBarcode(barcode)) {
+            return t;
+        }
+    }
+    return std::nullopt;
 }

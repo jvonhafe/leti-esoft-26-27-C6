@@ -41,3 +41,15 @@ std::vector<Test> TestService::getCompletedTestsByClient(const std::string& citi
               });
     return completed;
 }
+
+std::vector<Test> TestService::getTestsAwaitingSamples(const std::string& laboratoryCode) const {
+    return repo->getTestsAwaitingSamples(laboratoryCode);
+}
+
+bool TestService::recordSamples(const std::string& internalCode, const std::vector<Sample>& samples) {
+    return repo->recordSamples(internalCode, samples);
+}
+
+std::optional<Test> TestService::findBySampleBarcode(const std::string& barcode) const {
+    return repo->findBySampleBarcode(barcode);
+}
