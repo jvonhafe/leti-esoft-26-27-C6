@@ -1,0 +1,110 @@
+@startuml
+title US40 - Sequence Diagram
+
+autonumber
+actor "Medical Lab Technician" as Tech
+participant ":RecordSamplesUI" as UI
+participant ":RecordSamplesController" as CTRL
+participant ":App" as App
+participant "session\n:UserSession" as Session
+participant "factory\n:RepositoryFactory" as Factory
+participant "testService\n:TestService" as Service
+participant "testRepo\n:ITestRepository" as Repo
+participant "barcodeAPI\n:IBarcodeAPI" as API
+participant "test\n:Test" as Test
+participant "sample\n:Sample" as Sample
+
+activate Tech
+Tech -> UI : asks to record samples for a test
+activate UI
+UI -> CTRL : getTestsAwaitingSamples(labCode)
+activate CTRL
+CTRL -> App : getInstance()
+activate App
+App --> CTRL : app
+deactivate App
+CTRL -> App : getUserSession()
+activate App
+App --> CTRL : session
+deactivate App
+CTRL -> Session : isAuthenticated() / role == "Medical Lab Technician"
+activate Session
+Session --> CTRL : true (labCode)
+deactivate Session
+CTRL -> App : getTestService()
+activate App
+App -> Factory : getTestRepository()
+activate Factory
+Factory --> App : testRepo
+deactivate Factory
+App -> Service** : create(testRepo)
+App --> CTRL : testService
+deactivate App
+CTRL -> App : getBarcodeAPI()
+activate App
+App --> CTRL : barcodeAPI
+deactivate App
+CTRL -> Service : getTestsAwaitingSamples(labCode)
+activate Service
+Service -> Repo : getTestsAwaitingSamples(labCode)
+activate Repo
+Repo --> Service : pendingTests
+deactivate Repo
+Service --> CTRL : pendingTests
+deactivate Service
+CTRL --> UI : pendingTests
+deactivate CTRL
+
+alt pendingTests is not empty
+    UI --> Tech : shows tests awaiting samples in technician's laboratory and requests selection
+    deactivate UI
+
+    Tech -> UI : selects a test
+    activate UI
+    UI --> Tech : requests number of samples to record (minimum 1)
+    deactivate UI
+
+    Tech -> UI : enters sampleCount
+    activate UI
+    UI --> Tech : requests confirmation (Y/N)
+    deactivate UI
+
+    Tech -> UI : confirms operation (Y)
+    activate UI
+    UI -> CTRL : recordSamples(testInternalCode, sampleCount)
+    activate CTRL
+    CTRL -> Service : recordSamples(testInternalCode, sampleCount, barcodeAPI)
+    activate Service
+
+    loop sampleCount times
+        Service -> API : generateBarcode()
+        activate API
+        API --> Service : barcode
+        deactivate API
+    end
+
+    Service -> Repo : recordSamples(testInternalCode, barcodes)
+    activate Repo
+    Repo -> Test : addSamples(barcodes)
+    activate Test
+    loop for each barcode
+        Test -> Sample** : create(barcode)
+    end
+    Test --> Repo : ok
+    deactivate Test
+    Repo --> Service : true
+    deactivate Repo
+    Service --> CTRL : true
+    deactivate Service
+    CTRL --> UI : true
+    deactivate CTRL
+
+    UI --> Tech : informs operation success (barcodes not displayed)
+    deactivate UI
+else pendingTests is empty
+    UI --> Tech : informs that there are no tests awaiting samples in this laboratory
+    deactivate UI
+end
+
+deactivate Tech
+@enduml

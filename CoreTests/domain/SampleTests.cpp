@@ -26,8 +26,8 @@ protected:
         barcodeAPI = std::make_shared<SimulatedBarcodeAPI>();
         controller = std::make_shared<RecordSamplesController>(testService, barcodeAPI);
 
-        Test t1 = testRepo->createTest("NHS000000001", client, lab1, testType, {param});
-        Test t2 = testRepo->createTest("NHS000000002", client, lab2, testType, {param});
+        ::Test t1 = testService->create("NHS000000001", client, lab1, testType, {param});
+        ::Test t2 = testService->create("NHS000000002", client, lab2, testType, {param});
         testRepo->save(t1);
         testRepo->save(t2);
     }

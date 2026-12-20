@@ -1,0 +1,36 @@
+@startuml
+title US40 - System Sequence Diagram
+autonumber
+
+actor "Medical Lab Technician" as Tech
+participant ":System" as System
+
+activate Tech
+Tech -> System : requests to record samples for a test
+activate System
+
+alt laboratory has tests awaiting samples
+    System --> Tech : displays list of tests awaiting samples in technician's laboratory and requests selection
+    deactivate System
+
+    Tech -> System : selects a test from the list
+    activate System
+    System --> Tech : requests number of samples to record (minimum 1)
+    deactivate System
+
+    Tech -> System : enters sample count
+    activate System
+    System --> Tech : requests confirmation (Y/N)
+    deactivate System
+
+    Tech -> System : confirms operation
+    activate System
+    System --> Tech : informs operation success (barcodes not displayed)
+    deactivate System
+else laboratory has no tests awaiting samples
+    System --> Tech : displays informative message (no tests awaiting samples)
+end
+
+deactivate Tech
+
+@enduml

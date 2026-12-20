@@ -1,0 +1,46 @@
+@startuml
+title US40 - Domain Model Excerpt
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class "Medical Lab Technician" as MedicalLabTechnician {
+}
+
+class "Clinical Analysis Laboratory" as ClinicalAnalysisLaboratory {
+    code
+    address
+    phoneNumber
+    emailAddress
+    openingHour
+    closingHour
+}
+
+class Client {
+    name
+    citizenCardNumber
+    nhsNumber
+}
+
+class "Type of Test" as TestType {
+    internalCode
+    description
+}
+
+class Test {
+    internalCode
+    nhsCode
+    registrationDate
+}
+
+class Sample {
+    barcode
+}
+
+MedicalLabTechnician "*" -- "1" ClinicalAnalysisLaboratory : works at >
+ClinicalAnalysisLaboratory "1" -- "*" Test : performs >
+Client "1" -- "*" Test : requests >
+Test "*" -- "1" TestType : is of >
+MedicalLabTechnician "1" -- "*" Sample : records >
+Test "1" -- "1..*" Sample : has collected >
+@enduml

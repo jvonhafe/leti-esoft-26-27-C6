@@ -1,0 +1,108 @@
+@startuml
+title US40 - Class Diagram
+hide circle
+skinparam classAttributeIconSize 0
+
+class RecordSamplesUI {
+}
+
+class RecordSamplesController {
+- testService : shared_ptr<TestService>
+- barcodeAPI : shared_ptr<IBarcodeAPI>
+- lastError : string
+    + RecordSamplesController()
+    + RecordSamplesController(testService, barcodeAPI)
+    + getTestsAwaitingSamples(laboratoryCode : string) : vector<Test>
+    + recordSamples(testInternalCode : string, sampleCount : int) : bool
+    + getLastError() : string
+}
+
+class App {
+- {static} instance : App*
+- repoFactory : shared_ptr<RepositoryFactory>
+- currentSession : UserSession
+- barcodeAPI : shared_ptr<IBarcodeAPI>
+    + {static} getInstance() : App*
+    + getTestService() : shared_ptr<TestService>
+    + getBarcodeAPI() : shared_ptr<IBarcodeAPI>
+    + setUserSession(role : string, userId : string)
+    + getUserSession() : UserSession
+}
+
+class UserSession {
+    + role : string
+    + userId : string
+    + isAuthenticated() : bool
+}
+
+interface RepositoryFactory {
+    + getTestRepository() : shared_ptr<ITestRepository>
+}
+
+class MemoryRepositoryFactory {
+- tests : shared_ptr<ITestRepository>
+    + getTestRepository() : shared_ptr<ITestRepository>
+}
+
+class TestService {
+- repo : shared_ptr<ITestRepository>
+    + getTestsAwaitingSamples(laboratoryCode : string) : vector<Test>
+    + recordSamples(internalCode : string, samples : vector<Sample>) : bool
+    + findBySampleBarcode(barcode : string) : optional<Test>
+}
+
+interface ITestRepository {
+    + getTestsAwaitingSamples(laboratoryCode : string) : vector<Test>
+    + recordSamples(internalCode : string, samples : vector<Sample>) : bool
+    + findBySampleBarcode(barcode : string) : optional<Test>
+}
+
+class InMemoryTestRepository {
+- tests : vector<Test>
+    + getTestsAwaitingSamples(laboratoryCode : string) : vector<Test>
+    + recordSamples(internalCode : string, samples : vector<Sample>) : bool
+    + findBySampleBarcode(barcode : string) : optional<Test>
+}
+
+interface IBarcodeAPI {
+    + generateBarcode() : string
+}
+
+class SimulatedBarcodeAPI {
+- nextSequence : uint64_t
+    + generateBarcode() : string
+}
+
+class Test {
+- internalCode : string
+- nhsCode : string
+- samples : vector<Sample>
+    + getSamples() : vector<Sample>
+    + hasSamples() : bool
+    + hasSampleBarcode(barcode : string) : bool
+    + addSamples(newSamples : vector<Sample>) : void
+}
+
+class Sample {
+- barcode : string
+    + Sample(barcode : string)
+    + getBarcode() : string
+}
+
+RecordSamplesUI .down.> RecordSamplesController
+RecordSamplesController .down.> App
+RecordSamplesController "1" -down-> "1" TestService : uses >
+RecordSamplesController "1" -right-> "1" IBarcodeAPI : uses >
+RecordSamplesController "1" -right-> "1" UserSession : checks >
+App "1" -right-> "1" RepositoryFactory : uses >
+App "1" -down-> "1" UserSession : holds >
+App "1" -down-> "1" IBarcodeAPI : holds >
+App .down.> TestService : creates >
+RepositoryFactory <|.. MemoryRepositoryFactory
+MemoryRepositoryFactory "1" -down-> "1" InMemoryTestRepository : creates >
+TestService "1" -down-> "1" ITestRepository : uses >
+ITestRepository <|.. InMemoryTestRepository
+ITestRepository "1" -down-> "*" Test : stores >
+IBarcodeAPI <|.. SimulatedBarcodeAPI
+Test "1" -down-> "0..*" Sample : contains / creates >
+@enduml
