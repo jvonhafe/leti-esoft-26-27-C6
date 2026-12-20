@@ -1,0 +1,66 @@
+@startuml
+title US31 - Sequence Diagram
+
+autonumber
+actor "Client" as Client
+participant ":ViewTestHistoryUI" as UI
+participant ":ViewTestHistoryController" as CTRL
+participant ":App" as App
+participant "session\n:UserSession" as Session
+participant "factory\n:RepositoryFactory" as Factory
+participant "testService\n:TestService" as Service
+participant "testRepo\n:ITestRepository" as Repo
+
+activate Client
+Client -> UI : asks to view test history and results
+activate UI
+UI -> CTRL : getClientCompletedTests()
+activate CTRL
+CTRL -> App : getInstance()
+activate App
+App --> CTRL : app
+deactivate App
+CTRL -> App : getUserSession()
+activate App
+App --> CTRL : session
+deactivate App
+CTRL -> Session : isAuthenticated() / role == "Client"
+activate Session
+Session --> CTRL : true (userId)
+deactivate Session
+CTRL -> App : getTestService()
+activate App
+App -> Factory : getTestRepository()
+activate Factory
+Factory --> App : testRepo
+deactivate Factory
+App -> Service** : create(testRepo)
+App --> CTRL : testService
+deactivate App
+CTRL -> Service : getCompletedTestsByClient(userId)
+activate Service
+Service -> Repo : getAll()
+activate Repo
+Repo --> Service : allTests
+deactivate Repo
+Service -> Service : filter by client & hasReport()\nsort by registrationDate descending
+Service --> CTRL : completedTests
+deactivate Service
+CTRL --> UI : completedTests
+deactivate CTRL
+
+alt completedTests is not empty
+    UI --> Client : shows completed tests list (most recent first) and requests selection
+    deactivate UI
+
+    Client -> UI : selects a test
+    activate UI
+    UI --> Client : displays sample collection date, parameter results (with reference values), and Specialist Doctor report
+    deactivate UI
+else completedTests is empty
+    UI --> Client : informs that there are no completed tests available
+    deactivate UI
+end
+
+deactivate Client
+@enduml

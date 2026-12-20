@@ -1,0 +1,26 @@
+@startuml
+title US31 - System Sequence Diagram
+
+autonumber
+actor "Client" as Client
+participant ":System" as System
+
+activate Client
+Client -> System : asks to view test history and results
+activate System
+
+alt client has completed tests
+    System --> Client : displays list of completed tests (sorted by registration/collection date descending) and requests selection
+    deactivate System
+
+    Client -> System : selects a test from the list
+    activate System
+    System --> Client : displays sample collection date, parameter results (with reference values when defined), and Specialist Doctor report
+    deactivate System
+else client has no completed tests
+    System --> Client : displays informative message (no completed tests available)
+    deactivate System
+end
+
+deactivate Client
+@enduml

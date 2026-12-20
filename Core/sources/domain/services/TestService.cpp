@@ -1,5 +1,6 @@
 #include "../../../headers/domain/services/TestService.h"
 #include <ctime>
+#include <algorithm>
 
 TestService::TestService(std::shared_ptr<ITestRepository> repo)
     : repo(std::move(repo)) {}
@@ -24,4 +25,19 @@ bool TestService::existsByNhsCode(const std::string& nhsCode) const {
 
 std::vector<Test> TestService::getAll() const {
     return repo->getAll();
+}
+
+std::vector<Test> TestService::getCompletedTestsByClient(const std::string& citizenCardNumber) const {
+    std::vector<Test> completed;
+    for (const auto& t : repo->getAll()) {
+        if (t.getClient().getCitizenCardNumber() == citizenCardNumber && t.hasReport()) {
+            completed.push_back(t);
+        }
+    }
+    // AC31-2: descending order of registration/sample collection date (most recent first)
+    std::sort(completed.begin(), completed.end(),
+              [](const Test& a, const Test& b) {
+                  return a.getRegistrationDate() > b.getRegistrationDate();
+              });
+    return completed;
 }

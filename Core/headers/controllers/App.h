@@ -11,6 +11,7 @@
 #include "../domain/services/LaboratoryService.h"
 #include "../domain/services/ClientService.h"
 #include "../domain/services/TestService.h"
+#include "UserSession.h"
 
 class App {
 private:
@@ -19,6 +20,7 @@ private:
     std::shared_ptr<RepositoryFactory> repoFactory;
 
     std::shared_ptr<RepositoryFactory> createRepositoryFactory(const std::string& persistenceMode);
+    UserSession currentSession;
 
 protected:
     App();
@@ -36,6 +38,8 @@ public:
     std::shared_ptr<LaboratoryService> getLaboratoryService();
     std::shared_ptr<ClientService> getClientService();
     std::shared_ptr<TestService> getTestService();
+    void setUserSession(const std::string& role, const std::string& userId);
+    UserSession getUserSession() const;
 };
 
 #endif // APP_H

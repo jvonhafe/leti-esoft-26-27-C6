@@ -3,10 +3,13 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 #include "Client.h"
 #include "ClinicalAnalysisLaboratory.h"
 #include "TestType.h"
 #include "Parameter.h"
+#include "TestResult.h"
+#include "Report.h"
 
 class Test {
 private:
@@ -17,11 +20,20 @@ private:
     TestType testType;
     std::vector<Parameter> parameters;
     std::string registrationDate;
+    std::vector<TestResult> results;
+    std::optional<Report> report;
 
 public:
     static void validateNhsCode(const std::string& nhsCode);
     static void validateParameters(const std::vector<Parameter>& parameters);
     static void validateParametersBelongToTestType(const std::vector<Parameter>& parameters, const TestType& testType);
+    void addResult(const TestResult& result);
+    std::vector<TestResult> getResults() const;
+    std::optional<TestResult> getResultForParameter(const std::string& parameterCode) const;
+
+    void setReport(const Report& report);
+    bool hasReport() const;
+    const std::optional<Report>& getReport() const;
 
     Test(const std::string& internalCode,
          const std::string& nhsCode,

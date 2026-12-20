@@ -1,0 +1,52 @@
+@startuml
+title US31 - Domain Model Excerpt
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class Client {
+    name
+    citizenCardNumber
+    nhsNumber
+}
+
+class Test {
+    internalCode
+    nhsCode
+    registrationDate
+}
+
+class "Type of Test" as TestType {
+    internalCode
+    description
+}
+
+class "Test Parameter" as TestParameter {
+}
+
+class Parameter {
+    code
+    name
+    metric
+    minimumReferenceValue
+    maximumReferenceValue
+}
+
+class "Test Result" as TestResult {
+    value
+    date
+    time
+}
+
+class Report {
+    diagnosis
+    date
+}
+
+Client "1" -- "*" Test : requests / views >
+Test "*" -- "1" TestType : is of >
+Test "1" -- "1..*" TestParameter : requests >
+TestParameter "*" -- "1" Parameter : refers to >
+TestResult "0..1" -- "1" TestParameter : belongs to >
+Test "1" -- "0..1" Report : has >
+@enduml

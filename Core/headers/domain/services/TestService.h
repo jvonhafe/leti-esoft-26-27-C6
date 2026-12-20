@@ -21,6 +21,7 @@ public:
     bool save(const Test& test);
     bool existsByNhsCode(const std::string& nhsCode) const;
     std::vector<Test> getAll() const;
+    std::vector<Test> getCompletedTestsByClient(const std::string& citizenCardNumber) const;
 };
 
 #endif // TESTSERVICE_H

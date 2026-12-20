@@ -11,6 +11,7 @@ add_executable(CoreTests
         domain/ClinicalAnalysisLaboratoryTests.cpp
         mocks/MockLaboratoryRepository.h
         services/LaboratoryServiceTests.cpp
+        domain/TestHistoryTests.cpp
 )
 
 target_include_directories(CoreTests PRIVATE

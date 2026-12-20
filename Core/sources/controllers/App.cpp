@@ -47,3 +47,13 @@ std::shared_ptr<ClientService> App::getClientService() {
 std::shared_ptr<TestService> App::getTestService() {
     return std::make_shared<TestService>(repoFactory->getTestRepository());
 }
+
+void App::setUserSession(const std::string& role, const std::string& userId) {
+    currentSession.role = role;
+    currentSession.userId = userId;
+}
+
+UserSession App::getUserSession() const {
+    return currentSession;
+}
+

@@ -11,6 +11,7 @@
 #include "../Core/headers/controllers/RegisterTestController.h"
 #include "../Core/headers/controllers/RegisterClientController.h"
 #include "../Core/headers/controllers/RegisterLaboratoryController.h"
+#include "../Core/headers/controllers/ViewTestHistoryController.h"
 
 using namespace std;
 
@@ -574,14 +575,108 @@ void runUS20() {
     }
 }
 
+void runUS31() {
+    // Simulated authentication as the demo Client (no CC prompt during US31)
+    App::getInstance()->setUserSession("Client", "12345678");
+    ViewTestHistoryController controller;
+
+    cout << "\n--- MY TEST HISTORY AND RESULTS (US31) ---" << endl;
+    vector<Test> tests = controller.getClientCompletedTests();
+
+    if (!controller.getLastError().empty()) {
+        cout << "Error: " << controller.getLastError() << endl;
+        return;
+    }
+
+    if (tests.empty()) {
+        cout << "You currently have no completed tests with available results." << endl;
+        return;
+    }
+
+    cout << "\nCompleted Tests (most recent first):" << endl;
+    for (size_t i = 0; i < tests.size(); i++) {
+        cout << i + 1 << ". [" << tests[i].getRegistrationDate() << "] "
+             << tests[i].getTestType().getDescription()
+             << " (NHS Code: " << tests[i].getNhsCode() << ")" << endl;
+    }
+
+    cout << "Select a test to view results (0 to go back): ";
+    int choice;
+    if (!(cin >> choice) || choice == 0) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        return;
+    }
+    if (choice < 1 || static_cast<size_t>(choice) > tests.size()) {
+        cout << "Error: Invalid selection." << endl;
+        return;
+    }
+
+    const Test& selected = tests[choice - 1];
+    cout << "\n--- TEST DETAILS ---" << endl;
+    cout << "Sample Collection Date : " << selected.getRegistrationDate() << endl;
+    cout << "Test Type              : " << selected.getTestType().getDescription() << endl;
+    cout << "Laboratory             : [" << selected.getLaboratory().getCode() << "] "
+         << selected.getLaboratory().getAddress() << endl;
+
+    cout << "\n--- PARAMETER RESULTS ---" << endl;
+    for (const auto& param : selected.getParameters()) {
+        auto res = selected.getResultForParameter(param.getCode());
+        cout << "- " << param.getName() << " (" << param.getCode() << "): ";
+        if (res.has_value()) {
+            cout << res->getValue() << " " << param.getMetric();
+        } else {
+            cout << "N/A";
+        }
+        if (param.getIsNumericMetric()) {
+            cout << " [Reference: " << param.getMinimumReferenceValue()
+                 << " - " << param.getMaximumReferenceValue() << " " << param.getMetric() << "]";
+        }
+        cout << endl;
+    }
+
+    cout << "\n--- SPECIALIST DOCTOR REPORT ---" << endl;
+    if (selected.hasReport()) {
+        const Report& rep = selected.getReport().value();
+        cout << "Diagnosis : " << rep.getDiagnosis() << endl;
+        if (!rep.getDoctorName().empty()) {
+            cout << "Doctor    : " << rep.getDoctorName() << endl;
+        }
+        cout << "Date      : " << rep.getDate() << endl;
+    }
+}
+
+
 int main() {
     App* app = App::getInstance();
 
-    // Dados base pré-carregados para demonstração imediata da US21
-    app->getLaboratoryService()->save(
-        ClinicalAnalysisLaboratory("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00"));
-    app->getClientService()->save(
-        Client("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male"));
+    //dados pre carregados para demonstração
+    ClinicalAnalysisLaboratory demoLab("LAB01", "Rua da Alegria 100", "221234567", "porto@uklabs.co.uk", "08:00", "18:00");
+    Client demoClient("12345678", "987654321", "234567890", "1995-05-20", "912345678", "joao@email.com", "Joao Silva", "Male");
+    Parameter demoHb("HB001", "Hemoglobin", "Blood hemoglobin", "g/dL", true, 13.0, 17.0);
+    Parameter demoCv("CV001", "Covid-19 Result", "PCR result", "pos/neg", false);
+    TestType demoBlood("1001", "BLD01", "Blood Test", {demoHb});
+    TestType demoCovid("1002", "COV01", "Covid-19 Test", {demoCv});
+
+    app->getLaboratoryService()->save(demoLab);
+    app->getClientService()->save(demoClient);
+    app->getParameterService()->save(demoHb);
+    app->getParameterService()->save(demoCv);
+    app->getTestTypeService()->save(demoBlood);
+    app->getTestTypeService()->save(demoCovid);
+
+    Test olderCompleted("000000000001", "NHS000000001", demoClient, demoLab, demoBlood, {demoHb}, "2026-12-10 09:30");
+    olderCompleted.addResult(TestResult("HB001", "14.8", "2026-12-10", "14:00"));
+    olderCompleted.setReport(Report("Normal hemoglobin levels. No anomalies detected.", "2026-12-10 16:00", "Dr. Rui Silva"));
+    app->getTestService()->save(olderCompleted);
+
+    Test newerCompleted("000000000002", "NHS000000002", demoClient, demoLab, demoCovid, {demoCv}, "2026-12-18 11:15");
+    newerCompleted.addResult(TestResult("CV001", "Negative", "2026-12-18", "15:00"));
+    newerCompleted.setReport(Report("Negative for SARS-CoV-2.", "2026-12-18 17:30", "Dr. Rui Silva"));
+    app->getTestService()->save(newerCompleted);
+
+    Test pendingTest("000000000003", "NHS000000003", demoClient, demoLab, demoBlood, {demoHb}, "2026-12-19 10:00");
+    app->getTestService()->save(pendingTest); //Sem relatório: não deve aparecer na US31
 
     int option;
     do {
@@ -593,6 +688,7 @@ int main() {
         cout << "5. Register a Test for a Client (US21)" << endl;
         cout << "6. Register a Client (US20)" << endl;
         cout << "7. Register a Clinical Analysis Laboratory (US14)" << endl;
+        cout << "8. View My Test History and Results (US31)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -605,6 +701,7 @@ int main() {
             case 5: runUS21(); break;
             case 6: runUS20(); break;
             case 7: runUS14(); break;
+            case 8: runUS31(); break;
             case 0: cout << "Exiting..." << endl; break;
             default: cout << "Invalid option!" << endl;
         }

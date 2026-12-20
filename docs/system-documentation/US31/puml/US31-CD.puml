@@ -1,0 +1,109 @@
+@startuml
+title US31 - Class Diagram
+hide circle
+skinparam classAttributeIconSize 0
+
+class ViewTestHistoryUI {
+}
+
+class ViewTestHistoryController {
+    - testService : shared_ptr<TestService>
+    - session : UserSession
+    - lastError : string
+    + ViewTestHistoryController()
+    + ViewTestHistoryController(testService, session)
+    + getClientCompletedTests() : vector<Test>
+    + getTestDetails(internalCode : string) : optional<Test>
+    + getLastError() : string
+}
+
+class App {
+    - {static} instance : App*
+    - repoFactory : shared_ptr<RepositoryFactory>
+    - currentSession : UserSession
+    + {static} getInstance() : App*
+    + getTestService() : shared_ptr<TestService>
+    + setUserSession(role : string, userId : string)
+    + getUserSession() : UserSession
+}
+
+class UserSession {
+    + role : string
+    + userId : string
+    + isAuthenticated() : bool
+}
+
+interface RepositoryFactory {
+    + getTestRepository() : shared_ptr<ITestRepository>
+}
+
+class MemoryRepositoryFactory {
+    - tests : shared_ptr<ITestRepository>
+    + getTestRepository() : shared_ptr<ITestRepository>
+}
+
+class TestService {
+    - repo : shared_ptr<ITestRepository>
+    + getCompletedTestsByClient(citizenCardNumber : string) : vector<Test>
+    + getAll() : vector<Test>
+}
+
+interface ITestRepository {
+    + getAll() : vector<Test>
+}
+
+class InMemoryTestRepository {
+    - tests : vector<Test>
+    + getAll() : vector<Test>
+}
+
+class Test {
+    - internalCode : string
+    - nhsCode : string
+    - registrationDate : string
+    - parameters : vector<Parameter>
+    - results : vector<TestResult>
+    - report : optional<Report>
+    + getResultForParameter(parameterCode : string) : optional<TestResult>
+    + hasReport() : bool
+    + getReport() : optional<Report>
+}
+
+class Parameter {
+    - code : string
+    - name : string
+    - metric : string
+    - isNumericMetric : bool
+    - minimumReferenceValue : double
+    - maximumReferenceValue : double
+}
+
+class TestResult {
+    - parameterCode : string
+    - value : string
+    - date : string
+    - time : string
+}
+
+class Report {
+    - diagnosis : string
+    - date : string
+    - doctorName : string
+}
+
+ViewTestHistoryUI .down.> ViewTestHistoryController
+ViewTestHistoryController .down.> App
+ViewTestHistoryController "1" -down-> "1" TestService : uses >
+ViewTestHistoryController "1" -right-> "1" UserSession : checks >
+App "1" -right-> "1" RepositoryFactory : uses >
+App "1" -down-> "1" UserSession : holds >
+App .down.> TestService : creates >
+RepositoryFactory <|.. MemoryRepositoryFactory
+MemoryRepositoryFactory "1" -down-> "1" InMemoryTestRepository : creates >
+TestService "1" -down-> "1" ITestRepository : uses >
+ITestRepository <|.. InMemoryTestRepository
+ITestRepository "1" -down-> "*" Test : stores >
+Test "1" -down-> "1..*" Parameter : measures >
+Test "1" -down-> "*" TestResult : has >
+Test "1" -down-> "0..1" Report : has >
+@enduml

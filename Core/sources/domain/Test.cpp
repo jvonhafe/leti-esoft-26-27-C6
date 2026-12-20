@@ -60,3 +60,41 @@ ClinicalAnalysisLaboratory Test::getLaboratory() const { return laboratory; }
 TestType Test::getTestType() const { return testType; }
 std::vector<Parameter> Test::getParameters() const { return parameters; }
 std::string Test::getRegistrationDate() const { return registrationDate; }
+
+void Test::addResult(const TestResult& result) {
+    bool belongs = false;
+    for (const auto& p : parameters) {
+        if (p.getCode() == result.getParameterCode()) {
+            belongs = true;
+            break;
+        }
+    }
+    if (!belongs) {
+        throw std::invalid_argument("Parameter " + result.getParameterCode() + " does not belong to this test.");
+    }
+    results.push_back(result);
+}
+
+std::vector<TestResult> Test::getResults() const { return results; }
+
+std::optional<TestResult> Test::getResultForParameter(const std::string& parameterCode) const {
+    for (const auto& r : results) {
+        if (r.getParameterCode() == parameterCode) {
+            return r;
+        }
+    }
+    return std::nullopt;
+}
+
+void Test::setReport(const Report& newReport) {
+    for (const auto& p : parameters) {
+        if (!getResultForParameter(p.getCode()).has_value()) {
+            throw std::invalid_argument("Cannot add report: missing result for parameter " + p.getCode() + ".");
+        }
+    }
+    this->report = newReport;
+}
+
+bool Test::hasReport() const { return report.has_value(); }
+
+const std::optional<Report>& Test::getReport() const { return report; }

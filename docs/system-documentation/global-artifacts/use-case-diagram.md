@@ -25,7 +25,7 @@ After receiving the User Stories of Sprint 3, the Use Case Diagram was updated i
 | US14  | [Register a clinical analysis laboratory](../US14/US14.md)   |   3    |
 | US20  | [Register a client](../US20/US20.md)                         |   3    |
 | US21  | [Register a test for a registered client](../US21/US21.md)   |   3    |
-
+| US31  | [View test history and results](../US31/US31.md)             |   4    |
 **Not developed in this sprint:**
 - US30 - Update client personal data (medium priority, mandatory only for teams of four students).
 - Inferred use cases: record samples, record chemical analysis results, write a diagnosis report and view test results.

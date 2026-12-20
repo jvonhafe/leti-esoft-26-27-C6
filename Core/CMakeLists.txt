@@ -23,6 +23,8 @@ add_library(Core
         headers/domain/ITestRepository.h
         headers/domain/InMemoryTestRepository.h
         headers/domain/RepositoryFactory.h
+        headers/domain/TestResult.h
+        headers/domain/Report.h
         # Headers - Controllers
         headers/controllers/TestTypeController.h
         headers/controllers/ParameterController.h
@@ -32,6 +34,8 @@ add_library(Core
         headers/controllers/RegisterLaboratoryController.h
         headers/controllers/ConfigFileReader.h
         headers/infrastructure/memory/MemoryRepositoryFactory.h
+        headers/controllers/UserSession.h
+        headers/controllers/ViewTestHistoryController.h
         # Headers - Services
         headers/domain/services/ParameterService.h
         headers/domain/services/TestTypeService.h
@@ -59,6 +63,8 @@ add_library(Core
         sources/domain/InMemoryClientRepository.cpp
         sources/domain/Test.cpp
         sources/domain/InMemoryTestRepository.cpp
+        sources/domain/TestResult.cpp
+        sources/domain/Report.cpp
         # Sources - Controllers
         sources/controllers/TestTypeController.cpp
         sources/controllers/ParameterController.cpp
@@ -67,6 +73,7 @@ add_library(Core
         sources/controllers/RegisterClientController.cpp
         sources/controllers/RegisterLaboratoryController.cpp
         sources/infrastructure/memory/MemoryRepositoryFactory.cpp
+        sources/controllers/ViewTestHistoryController.cpp
         # Sources - Services
         sources/domain/services/ParameterService.cpp
         sources/domain/services/TestTypeService.cpp
