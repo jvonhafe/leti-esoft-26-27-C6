@@ -1,0 +1,43 @@
+@startuml
+title US50 - Domain Model Excerpt
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+
+class "Clinical Chemistry\nTechnologist" as Tech {
+    name
+}
+
+class Test {
+    internalCode
+    nhsCode
+    registrationDate
+}
+
+class Sample {
+    barcode
+}
+
+class "Test Parameter" as TestParameter {
+}
+
+class Parameter {
+    code
+    name
+    metric
+    minimumReferenceValue
+    maximumReferenceValue
+}
+
+class "Test Result" as TestResult {
+    value
+    date
+    time
+}
+
+Test "1" -- "1..*" Sample : has >
+Test "1" -- "1..*" TestParameter : requests >
+TestParameter "*" -- "1" Parameter : refers to >
+TestResult "0..1" -- "1" TestParameter : belongs to >
+Tech "1" -- "*" TestResult : records >
+@enduml

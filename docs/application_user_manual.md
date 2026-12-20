@@ -23,6 +23,8 @@ The Main Menu provides access to all the implemented features. To select an opti
 6. Register a Client (US20)
 7. Register a Clinical Analysis Laboratory (US14)
 8. View My Test History and Results (US31)
+9. Record Samples for a Test (US40)
+10. Record Test Results (US50)
 0. Exit
 ```
 
@@ -106,8 +108,17 @@ This option allows a client to consult his/her completed tests. For the demonstr
 
 If the client has no completed tests, the system informs you.
 
-## 12. Option 0: Exit
+## 12. Option 10: Record Test Results (US50)
+This option allows the Clinical Chemistry Technologist to record the results of a test. For the demonstration, the application simulates the authentication as a Clinical Chemistry Technologist, so no login is asked. The test is identified by the barcode of one of its samples (the samples are recorded in option 9, US40).
+1. Type the sample barcode number. For the demonstration, the application pre-loads a test whose sample has the barcode `DEMO-0000000001`.
+2. The system shows the identified test (client, test type, NHS code and sample collection date).
+3. For **each** parameter of the test, type the value obtained, the date (`YYYY-MM-DD`) and the time (`HH:mm`) of the chemical analysis. Numeric parameters only accept numbers.
+4. Check the summary and confirm the save operation.
+
+The results are recorded all at once (all the parameters or nothing). The system rejects an unknown barcode, a test whose results were already recorded, and an analysis date/time before the sample collection. After this step the test waits for the report of the specialist doctor; only then it appears in the client's history (option 8).
+
+## 13. Option 0: Exit
 Terminates the application.
 
-## 13. Error Handling
+## 14. Error Handling
 The application features real-time input validation. If you enter invalid data (e.g., a 4-character parameter code, a client with a future birth date or an e-mail without `@`), the system will immediately display an error message and prompt you to enter the information again. When the data is valid but already exists (e.g., a duplicated Citizen Card Number or laboratory code), the system shows an error when you confirm the save and nothing is stored.

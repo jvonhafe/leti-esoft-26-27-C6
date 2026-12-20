@@ -1,0 +1,83 @@
+@startuml
+title US50 - Sequence Diagram
+
+autonumber
+actor "Clinical Chemistry\nTechnologist" as Tech
+participant ":RecordResultsUI" as UI
+participant ":RecordResultsController" as CTRL
+participant ":App" as App
+participant "testService\n:TestService" as Service
+participant "testRepo\n:ITestRepository" as Repo
+participant "test\n:Test" as Test
+participant "result\n:TestResult" as Result
+
+activate Tech
+Tech -> UI : starts recording the results of a test
+activate UI
+UI -> App : setUserSession("Clinical Chemistry Technologist", labCode)
+UI -> CTRL** : create()
+activate CTRL
+CTRL -> App : getTestService() / getUserSession()
+activate App
+App --> CTRL : testService, session
+deactivate App
+deactivate CTRL
+UI --> Tech : requests the sample barcode number
+Tech -> UI : enters the sample barcode number
+
+UI -> CTRL : identifyTestByBarcode(barcode)
+activate CTRL
+CTRL -> CTRL : check session.role == "Clinical Chemistry Technologist"
+CTRL -> Service : findBySampleBarcode(barcode)
+activate Service
+Service -> Repo : findBySampleBarcode(barcode)
+activate Repo
+Repo -> Test : hasSampleBarcode(barcode)
+activate Test
+Test --> Repo : true / false
+deactivate Test
+Repo --> Service : test (or none)
+deactivate Repo
+Service --> CTRL : test (or none)
+deactivate Service
+
+alt test found and without results
+    CTRL --> UI : true
+    UI -> CTRL : getParametersToRecord()
+    CTRL --> UI : parameters
+    UI --> Tech : shows the test and requests the result of each parameter
+
+    loop for each parameter
+        Tech -> UI : value, analysis date and analysis time
+        UI -> UI : builds ResultEntry
+    end
+    UI --> Tech : shows summary and requests confirmation
+    Tech -> UI : confirms
+
+    UI -> CTRL : recordResults(entries)
+    CTRL -> Service : recordResultsByBarcode(barcode, entries)
+    activate Service
+    Service -> Repo : recordResultsByBarcode(barcode, entries)
+    activate Repo
+    Repo -> Test : recordResults(entries)
+    activate Test
+    Test -> Test : validates (has samples, no previous results,\nall parameters, no duplicates, numeric values,\ndate/time, analysis after collection)
+    loop for each entry
+        Test -> Result** : create(parameterCode, value, date, time)
+    end
+    Test --> Repo : (results stored in the Test)
+    deactivate Test
+    Repo --> Service : true
+    deactivate Repo
+    Service --> CTRL : true
+    deactivate Service
+    CTRL --> UI : true
+    UI --> Tech : informs operation success
+else test not found / results already recorded
+    CTRL --> UI : false (lastError)
+    deactivate CTRL
+    UI --> Tech : informs the error
+end
+deactivate UI
+deactivate Tech
+@enduml

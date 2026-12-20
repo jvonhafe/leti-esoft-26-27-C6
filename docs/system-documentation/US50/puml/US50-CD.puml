@@ -1,0 +1,105 @@
+@startuml
+title US50 - Class Diagram
+hide circle
+skinparam classAttributeIconSize 0
+
+class RecordResultsUI {
+}
+
+class RecordResultsController {
+    - testService : shared_ptr<TestService>
+    - session : UserSession
+    - currentTest : optional<Test>
+    - currentBarcode : string
+    - lastError : string
+    + RecordResultsController()
+    + RecordResultsController(testService, session)
+    + identifyTestByBarcode(barcode : string) : bool
+    + getCurrentTest() : optional<Test>
+    + getParametersToRecord() : vector<Parameter>
+    + recordResults(entries : vector<ResultEntry>) : bool
+    + getLastError() : string
+}
+
+class App {
+    - {static} instance : App*
+    + {static} getInstance() : App*
+    + getTestService() : shared_ptr<TestService>
+    + setUserSession(role : string, userId : string)
+    + getUserSession() : UserSession
+}
+
+class UserSession {
+    + role : string
+    + userId : string
+    + isAuthenticated() : bool
+}
+
+class TestService {
+    - repo : shared_ptr<ITestRepository>
+    + findBySampleBarcode(barcode : string) : optional<Test>
+    + recordResultsByBarcode(barcode : string, entries : vector<ResultEntry>) : bool
+}
+
+interface ITestRepository {
+    + findBySampleBarcode(barcode : string) : optional<Test>
+    + recordResultsByBarcode(barcode : string, entries : vector<ResultEntry>) : bool
+}
+
+class InMemoryTestRepository {
+    - tests : vector<Test>
+    + findBySampleBarcode(barcode : string) : optional<Test>
+    + recordResultsByBarcode(barcode : string, entries : vector<ResultEntry>) : bool
+}
+
+class ResultEntry <<struct>> {
+    + parameterCode : string
+    + value : string
+    + date : string
+    + time : string
+}
+
+class Test {
+    - internalCode : string
+    - registrationDate : string
+    - parameters : vector<Parameter>
+    - samples : vector<Sample>
+    - results : vector<TestResult>
+    + hasSampleBarcode(barcode : string) : bool
+    + hasResults() : bool
+    + recordResults(entries : vector<ResultEntry>)
+    + getResultForParameter(parameterCode : string) : optional<TestResult>
+}
+
+class Sample {
+    - barcode : string
+}
+
+class Parameter {
+    - code : string
+    - isNumericMetric : bool
+}
+
+class TestResult {
+    - parameterCode : string
+    - value : string
+    - date : string
+    - time : string
+    + {static} validateDate(date : string)
+    + {static} validateTime(time : string)
+}
+
+RecordResultsUI .down.> RecordResultsController
+RecordResultsUI .right.> ResultEntry : builds >
+RecordResultsController .down.> App
+RecordResultsController "1" -down-> "1" TestService : uses >
+RecordResultsController "1" -right-> "1" UserSession : checks >
+App "1" -right-> "1" UserSession : holds >
+TestService "1" -down-> "1" ITestRepository : uses >
+ITestRepository <|.. InMemoryTestRepository
+InMemoryTestRepository "1" -down-> "*" Test : stores >
+Test "1" -down-> "1..*" Sample : has >
+Test "1" -down-> "1..*" Parameter : measures >
+Test "1" -down-> "*" TestResult : creates and has >
+Test .right.> ResultEntry : receives >
+@enduml

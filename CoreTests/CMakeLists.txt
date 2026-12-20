@@ -13,6 +13,7 @@ add_executable(CoreTests
         services/LaboratoryServiceTests.cpp
         domain/TestHistoryTests.cpp
         domain/SampleTests.cpp
+        domain/RecordResultsTests.cpp
 )
 
 target_include_directories(CoreTests PRIVATE

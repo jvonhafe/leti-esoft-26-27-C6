@@ -1,0 +1,44 @@
+@startuml
+title US50 - System Sequence Diagram
+
+autonumber
+actor "Clinical Chemistry\nTechnologist" as Tech
+participant ":System" as System
+
+activate Tech
+Tech -> System : starts recording the results of a test
+activate System
+System --> Tech : requests the sample barcode number
+deactivate System
+
+Tech -> System : enters the sample barcode number
+activate System
+
+alt barcode matches a test awaiting results
+    System --> Tech : shows the test and its parameters, and requests the result of each parameter
+    deactivate System
+
+    loop for each parameter of the test
+        Tech -> System : enters value obtained, analysis date and analysis time
+        activate System
+        System --> Tech : requests the next parameter (or shows the summary)
+        deactivate System
+    end
+
+    System --> Tech : shows the results summary and requests confirmation
+    Tech -> System : confirms
+    activate System
+    alt data is valid
+        System --> Tech : informs operation success
+    else invalid data / results already recorded
+        System --> Tech : informs the error
+    end
+    deactivate System
+else unknown barcode / results already recorded
+    activate System
+    System --> Tech : informs the error
+    deactivate System
+end
+
+deactivate Tech
+@enduml
