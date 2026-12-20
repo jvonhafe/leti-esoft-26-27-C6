@@ -16,6 +16,9 @@ public:
                const std::string& date,
                const std::string& time);
 
+    static void validateDate(const std::string& date);
+    static void validateTime(const std::string& time);
+
     std::string getParameterCode() const;
     std::string getValue() const;
     std::string getDate() const;

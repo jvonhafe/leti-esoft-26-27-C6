@@ -89,5 +89,8 @@ add_library(Core
         headers/infrastructure/barcode/SimulatedBarcodeAPI.h
         sources/infrastructure/barcode/SimulatedBarcodeAPI.cpp
         headers/controllers/RecordSamplesController.h
+        headers/controllers/RecordResultsController.h
+        headers/domain/ResultEntry.h
         sources/controllers/RecordSamplesController.cpp
+        sources/controllers/RecordResultsController.cpp
 )

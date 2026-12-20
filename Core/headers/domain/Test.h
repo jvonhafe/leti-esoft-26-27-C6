@@ -11,6 +11,7 @@
 #include "TestResult.h"
 #include "Report.h"
 #include "Sample.h"
+#include "ResultEntry.h"
 
 class Test {
 private:
@@ -30,6 +31,10 @@ public:
     static void validateParameters(const std::vector<Parameter>& parameters);
     static void validateParametersBelongToTestType(const std::vector<Parameter>& parameters, const TestType& testType);
     void addResult(const TestResult& result);
+    // US50: records, at once, the results of ALL the parameters of the test (the Test creates the TestResult objects).
+    // Throws if there are no samples, if results were already recorded, or if any entry is invalid / missing / duplicated.
+    void recordResults(const std::vector<ResultEntry>& entries);
+    bool hasResults() const;
     std::vector<TestResult> getResults() const;
     std::optional<TestResult> getResultForParameter(const std::string& parameterCode) const;
 

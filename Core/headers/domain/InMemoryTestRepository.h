@@ -17,6 +17,7 @@ public:
     std::vector<Test> getTestsAwaitingSamples(const std::string& laboratoryCode) const override;
     bool recordSamples(const std::string& internalCode, const std::vector<Sample>& samples) override;
     std::optional<Test> findBySampleBarcode(const std::string& barcode) const override;
+    bool recordResultsByBarcode(const std::string& barcode, const std::vector<ResultEntry>& entries) override;
 };
 
 #endif // INMEMORYTESTREPOSITORY_H

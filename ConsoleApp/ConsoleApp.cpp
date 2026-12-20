@@ -13,6 +13,7 @@
 #include "../Core/headers/controllers/RegisterLaboratoryController.h"
 #include "../Core/headers/controllers/ViewTestHistoryController.h"
 #include "../Core/headers/controllers/RecordSamplesController.h"
+#include "../Core/headers/controllers/RecordResultsController.h"
 
 using namespace std;
 
@@ -720,6 +721,102 @@ void runUS40() {
     }
 }
 
+void runUS50() {
+    // 1. Simulated authentication as Clinical Chemistry Technologist
+    App* app = App::getInstance();
+    app->setUserSession("Clinical Chemistry Technologist", "LAB01");
+    RecordResultsController controller;
+
+    cout << "\n--- RECORD TEST RESULTS (US50) ---" << endl;
+
+    // 2. Identify the test by the barcode of one of its samples (AC50-1)
+    string barcode;
+    cout << "Enter the sample barcode number [Seeded demo barcode: DEMO-0000000001]: ";
+    cin >> barcode;
+    cin.ignore(10000, '\n');
+
+    if (!controller.identifyTestByBarcode(barcode)) {
+        cout << "Error: " << controller.getLastError() << endl;
+        return;
+    }
+
+    const Test& test = controller.getCurrentTest().value();
+    cout << "\n--- TEST IDENTIFIED ---" << endl;
+    cout << "Client      : " << test.getClient().getName() << endl;
+    cout << "Test Type   : " << test.getTestType().getDescription() << endl;
+    cout << "NHS Code    : " << test.getNhsCode() << endl;
+    cout << "Collected on: " << test.getRegistrationDate() << endl;
+
+    // 3. For each parameter: value + date and time of the chemical analysis
+    vector<ResultEntry> entries;
+    cout << "\n--- Enter the result of each parameter ---" << endl;
+    for (const auto& param : controller.getParametersToRecord()) {
+        ResultEntry entry;
+        entry.parameterCode = param.getCode();
+
+        cout << "\nParameter: " << param.getName() << " (" << param.getCode() << ")";
+        if (param.getIsNumericMetric()) {
+            cout << " [Reference: " << param.getMinimumReferenceValue() << " - "
+                 << param.getMaximumReferenceValue() << " " << param.getMetric() << "]";
+        } else {
+            cout << " [" << param.getMetric() << "]";
+        }
+        cout << endl;
+
+        while (true) {
+            cout << "  Value obtained: ";
+            getline(cin, entry.value);
+            if (entry.value.find_first_not_of(" \t") == string::npos) {
+                cout << "  Error: The value cannot be empty.\n";
+                continue;
+            }
+            if (param.getIsNumericMetric()) {
+                try {
+                    size_t pos = 0;
+                    stod(entry.value, &pos);
+                    if (entry.value.substr(pos).find_first_not_of(" \t") != string::npos) throw invalid_argument("x");
+                } catch (const exception&) {
+                    cout << "  Error: This parameter requires a numeric value.\n";
+                    continue;
+                }
+            }
+            break;
+        }
+        while (true) {
+            cout << "  Analysis date (YYYY-MM-DD): ";
+            getline(cin, entry.date);
+            try { TestResult::validateDate(entry.date); break; }
+            catch (const exception& e) { cout << "  Error: " << e.what() << "\n"; }
+        }
+        while (true) {
+            cout << "  Analysis time (HH:mm): ";
+            getline(cin, entry.time);
+            try { TestResult::validateTime(entry.time); break; }
+            catch (const exception& e) { cout << "  Error: " << e.what() << "\n"; }
+        }
+        entries.push_back(entry);
+    }
+
+    // 4. Summary and confirmation
+    cout << "\n--- RESULTS SUMMARY ---" << endl;
+    for (const auto& e : entries) {
+        cout << "- " << e.parameterCode << ": " << e.value << " (analysed on " << e.date << " at " << e.time << ")" << endl;
+    }
+    cout << "\nConfirm save? (Y/N): ";
+    char confirm;
+    cin >> confirm;
+    if (toupper(confirm) != 'Y') {
+        cout << "Operation cancelled." << endl;
+        return;
+    }
+
+    if (controller.recordResults(entries)) {
+        cout << "Success: Results recorded in the system! The test now awaits the Specialist Doctor's report." << endl;
+    } else {
+        cout << "Error: " << controller.getLastError() << endl;
+    }
+}
+
 int main() {
     App* app = App::getInstance();
 
@@ -751,6 +848,11 @@ int main() {
     Test pendingTest("000000000003", "NHS000000003", demoClient, demoLab, demoBlood, {demoHb}, "2026-12-19 10:00");
     app->getTestService()->save(pendingTest); //Sem relatório: não deve aparecer na US31
 
+    // Teste com amostras já recolhidas (US40), à espera dos resultados (US50)
+    Test awaitingResults("000000000004", "NHS000000004", demoClient, demoLab, demoBlood, {demoHb}, "2026-12-19 12:00");
+    awaitingResults.addSamples({Sample("DEMO-0000000001")});
+    app->getTestService()->save(awaitingResults);
+
     int option;
     do {
         cout << "\n=== Console UKLabsMS APP ===" << endl;
@@ -763,6 +865,7 @@ int main() {
         cout << "7. Register a Clinical Analysis Laboratory (US14)" << endl;
         cout << "8. View My Test History and Results (US31)" << endl;
         cout << "9. Record Samples for a Test (US40)" << endl;
+        cout << "10. Record Test Results (US50)" << endl;
         cout << "0. Exit" << endl;
         cout << "Select an option: ";
         cin >> option;
@@ -777,6 +880,7 @@ int main() {
             case 7: runUS14(); break;
             case 8: runUS31(); break;
             case 9: runUS40(); break;
+            case 10: runUS50(); break;
             case 0: cout << "Exiting..." << endl; break;
             default: cout << "Invalid option!" << endl;
         }

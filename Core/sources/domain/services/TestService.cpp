@@ -53,3 +53,7 @@ bool TestService::recordSamples(const std::string& internalCode, const std::vect
 std::optional<Test> TestService::findBySampleBarcode(const std::string& barcode) const {
     return repo->findBySampleBarcode(barcode);
 }
+
+bool TestService::recordResultsByBarcode(const std::string& barcode, const std::vector<ResultEntry>& entries) {
+    return repo->recordResultsByBarcode(barcode, entries);
+}

@@ -61,3 +61,13 @@ std::optional<Test> InMemoryTestRepository::findBySampleBarcode(const std::strin
     }
     return std::nullopt;
 }
+
+bool InMemoryTestRepository::recordResultsByBarcode(const std::string& barcode, const std::vector<ResultEntry>& entries) {
+    for (auto& t : tests) {
+        if (t.hasSampleBarcode(barcode)) {
+            t.recordResults(entries);
+            return true;
+        }
+    }
+    return false;
+}

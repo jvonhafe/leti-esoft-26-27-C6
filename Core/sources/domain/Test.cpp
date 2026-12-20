@@ -61,6 +61,69 @@ TestType Test::getTestType() const { return testType; }
 std::vector<Parameter> Test::getParameters() const { return parameters; }
 std::string Test::getRegistrationDate() const { return registrationDate; }
 
+void Test::recordResults(const std::vector<ResultEntry>& entries) {
+    if (!hasSamples()) {
+        throw std::logic_error("Results cannot be recorded: no samples were collected for this test.");
+    }
+    if (hasResults()) {
+        throw std::logic_error("Results were already recorded for this test.");
+    }
+    if (entries.empty()) {
+        throw std::invalid_argument("At least one result must be provided.");
+    }
+
+    std::vector<TestResult> newResults;
+    for (const auto& e : entries) {
+        const Parameter* param = nullptr;
+        for (const auto& p : parameters) {
+            if (p.getCode() == e.parameterCode) { param = &p; break; }
+        }
+        if (param == nullptr) {
+            throw std::invalid_argument("Parameter " + e.parameterCode + " does not belong to this test.");
+        }
+        for (const auto& r : newResults) {
+            if (r.getParameterCode() == e.parameterCode) {
+                throw std::invalid_argument("Duplicate result for parameter " + e.parameterCode + ".");
+            }
+        }
+
+        TestResult result(e.parameterCode, e.value, e.date, e.time); // validates value, date and time
+
+        if (param->getIsNumericMetric()) {
+            size_t pos = 0;
+            try {
+                std::stod(e.value, &pos);
+            } catch (const std::exception&) {
+                pos = 0;
+            }
+            std::string rest = e.value.substr(pos);
+            if (pos == 0 || rest.find_first_not_of(" \t") != std::string::npos) {
+                throw std::invalid_argument("The value of parameter " + e.parameterCode + " must be numeric.");
+            }
+        }
+
+        // The analysis cannot happen before the sample collection (registration of the test).
+        if (e.date + " " + e.time < registrationDate) {
+            throw std::invalid_argument("The analysis date/time of parameter " + e.parameterCode +
+                                        " cannot be before the sample collection (" + registrationDate + ").");
+        }
+        newResults.push_back(result);
+    }
+
+    for (const auto& p : parameters) {
+        bool found = false;
+        for (const auto& r : newResults) {
+            if (r.getParameterCode() == p.getCode()) { found = true; break; }
+        }
+        if (!found) {
+            throw std::invalid_argument("Missing result for parameter " + p.getCode() + ".");
+        }
+    }
+    results = newResults; // all-or-nothing
+}
+
+bool Test::hasResults() const { return !results.empty(); }
+
 void Test::addResult(const TestResult& result) {
     bool belongs = false;
     for (const auto& p : parameters) {

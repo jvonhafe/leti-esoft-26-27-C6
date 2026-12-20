@@ -26,6 +26,7 @@ public:
     std::vector<Test> getTestsAwaitingSamples(const std::string& laboratoryCode) const;
     bool recordSamples(const std::string& internalCode, const std::vector<Sample>& samples);
     std::optional<Test> findBySampleBarcode(const std::string& barcode) const;
+    bool recordResultsByBarcode(const std::string& barcode, const std::vector<ResultEntry>& entries);
 };
 
 #endif // TESTSERVICE_H
